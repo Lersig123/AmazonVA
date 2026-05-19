@@ -1,0 +1,2732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Amazon Seller Central VA Training Dashboard</title>
+<style>
+  :root {
+    --amz-orange: #FF9900;
+    --amz-orange-dark: #E47911;
+    --amz-navy: #131A22;
+    --amz-navy-2: #232F3E;
+    --amz-blue: #146EB4;
+    --amz-link: #007185;
+    --amz-yellow: #FFD814;
+    --bg: #f7f8fa;
+    --panel: #ffffff;
+    --text: #0f1419;
+    --text-muted: #5f6b7a;
+    --border: #e3e6eb;
+    --hover: #f0f2f5;
+    --success: #007600;
+    --success-bg: #e6f4ea;
+    --warn: #B12704;
+    --warn-bg: #fff4e6;
+    --avoid-bg: #fdecea;
+    --avoid-border: #d32f2f;
+    --remember-bg: #ede7f6;
+    --remember-border: #5e35b1;
+    --info-bg: #e8f0fa;
+    --tip-bg: #fff8e1;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    height: 100%;
+    font-family: "Amazon Ember", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: var(--text);
+    background: var(--bg);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  .app { display: flex; min-height: 100vh; }
+
+  /* ---------- Mobile menu button ---------- */
+  .menu-btn {
+    display: none;
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    z-index: 1100;
+    width: 44px; height: 44px;
+    border-radius: 8px;
+    background: var(--amz-navy);
+    color: #fff;
+    border: 0;
+    align-items: center; justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0,0,0,.18);
+    font-size: 20px;
+  }
+  .menu-btn:active { transform: scale(.96); }
+
+  .overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,.45);
+    z-index: 999;
+  }
+  .overlay.open { display: block; }
+
+  /* ---------- Sidebar ---------- */
+  .sidebar {
+    width: 290px;
+    background: var(--amz-navy);
+    color: #fff;
+    padding: 0;
+    position: sticky; top: 0; height: 100vh;
+    overflow-y: auto;
+    flex-shrink: 0;
+    z-index: 1000;
+  }
+  .brand {
+    padding: 18px 20px 14px;
+    border-bottom: 1px solid #2a3543;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .brand-logo {
+    width: 36px; height: 36px;
+    background: var(--amz-orange);
+    border-radius: 8px;
+    display: grid; place-items: center;
+    color: var(--amz-navy);
+    font-weight: 900; font-size: 18px;
+  }
+  .brand-text { font-size: 14px; font-weight: 600; line-height: 1.2; }
+  .brand-text small { display: block; font-weight: 400; color: #a7b1bd; font-size: 11px; margin-top: 2px; }
+  .close-side {
+    display: none;
+    margin-left: auto;
+    background: transparent; color: #cfd5dc; border: 0;
+    font-size: 22px; line-height: 1; cursor: pointer;
+    width: 32px; height: 32px; border-radius: 6px;
+  }
+  .close-side:hover { background: #2a3543; color: #fff; }
+
+  .progress-box {
+    padding: 14px 20px;
+    border-bottom: 1px solid #2a3543;
+  }
+  .progress-label {
+    display: flex; justify-content: space-between;
+    font-size: 11px; color: #a7b1bd; margin-bottom: 6px;
+    text-transform: uppercase; letter-spacing: .5px;
+  }
+  .progress-bar {
+    height: 6px; background: #2a3543; border-radius: 3px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; background: var(--amz-orange);
+    transition: width .3s ease;
+  }
+
+  .nav { padding: 10px 0 30px; }
+  .week-label {
+    padding: 14px 20px 6px;
+    font-size: 10px; font-weight: 700; letter-spacing: 1px;
+    color: #6c7785; text-transform: uppercase;
+  }
+  .nav-item {
+    width: 100%;
+    display: flex; align-items: center; gap: 10px;
+    padding: 11px 20px;
+    background: transparent; border: 0; color: #cfd5dc;
+    font-size: 13px; text-align: left; cursor: pointer;
+    border-left: 3px solid transparent;
+    font-family: inherit;
+  }
+  .nav-item:hover { background: #1c2632; color: #fff; }
+  .nav-item.active {
+    background: #1c2632; color: #fff;
+    border-left-color: var(--amz-orange);
+  }
+  .nav-item .day-num {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: #2a3543; color: #fff;
+    display: grid; place-items: center;
+    font-size: 11px; font-weight: 600;
+    flex-shrink: 0;
+  }
+  .nav-item.active .day-num { background: var(--amz-orange); color: var(--amz-navy); }
+  .nav-item .check {
+    margin-left: auto; width: 16px; height: 16px;
+    border-radius: 50%; background: transparent;
+    border: 1.5px solid #4a5563;
+    display: grid; place-items: center; flex-shrink: 0;
+    font-size: 10px; color: transparent;
+  }
+  .nav-item.done .check {
+    background: var(--success); border-color: var(--success);
+    color: #fff;
+  }
+
+  /* ---------- Main ---------- */
+  .main {
+    flex: 1; min-width: 0;
+    padding: 28px 38px 60px;
+    max-width: 980px;
+  }
+  .module-head {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 18px; margin-bottom: 24px;
+  }
+  .crumb { font-size: 12px; color: var(--text-muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: .8px; }
+  h1 { font-size: 28px; font-weight: 700; color: var(--amz-navy); margin-bottom: 8px; line-height: 1.2; }
+  h2 { font-size: 19px; font-weight: 700; color: var(--amz-navy); margin: 28px 0 12px; }
+  h3 { font-size: 15px; font-weight: 700; color: var(--amz-navy); margin: 20px 0 8px; }
+  p { margin-bottom: 12px; color: #232F3E; }
+  ul, ol { padding-left: 22px; margin-bottom: 12px; }
+  li { margin-bottom: 6px; }
+  a { color: var(--amz-link); }
+  code {
+    background: #f0f2f5; padding: 1px 5px;
+    border-radius: 3px; font-size: 13px;
+    font-family: "SF Mono", Monaco, Consolas, monospace;
+    word-break: break-word;
+  }
+
+  .section-title {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 19px; font-weight: 700;
+    color: var(--amz-navy); margin: 28px 0 12px;
+  }
+  .section-icon {
+    width: 28px; height: 28px;
+    display: grid; place-items: center;
+    border-radius: 6px; font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .meta-row {
+    display: flex; gap: 8px; flex-wrap: wrap;
+    margin-top: 12px;
+  }
+  .badge {
+    display: inline-block;
+    padding: 3px 10px; border-radius: 12px;
+    font-size: 11px; font-weight: 600;
+    background: var(--info-bg); color: var(--amz-blue);
+  }
+  .badge.orange { background: #fff4e6; color: var(--warn); }
+  .badge.green { background: var(--success-bg); color: var(--success); }
+
+  .complete-btn {
+    margin-top: 18px; padding: 11px 22px;
+    background: var(--amz-yellow);
+    color: var(--amz-navy);
+    border: 1px solid #FCD200;
+    border-radius: 22px;
+    font-size: 14px; font-weight: 600;
+    cursor: pointer; font-family: inherit;
+    box-shadow: 0 1px 0 rgba(0,0,0,.05);
+  }
+  .complete-btn:hover { background: #F7CA00; }
+  .complete-btn.done {
+    background: var(--success); color: #fff; border-color: var(--success);
+  }
+
+  /* ---------- Callout boxes ---------- */
+  .callout {
+    border-left: 4px solid;
+    padding: 13px 16px;
+    border-radius: 6px;
+    margin: 16px 0;
+    font-size: 14px;
+  }
+  .callout.objective { border-color: var(--amz-blue); background: var(--info-bg); }
+  .callout.goal     { border-color: var(--success); background: var(--success-bg); }
+  .callout.tip      { border-color: #B58105; background: var(--tip-bg); }
+  .callout.warn     { border-color: var(--warn); background: var(--warn-bg); }
+  .callout.practice { border-color: #6f42c1; background: #f5efff; }
+  .callout strong { display: block; margin-bottom: 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .6px; }
+
+  /* ---------- Steps ---------- */
+  .steps { counter-reset: stepct; list-style: none; padding-left: 0; }
+  .steps li {
+    counter-increment: stepct;
+    position: relative;
+    padding: 12px 14px 12px 48px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    margin-bottom: 8px;
+  }
+  .steps li::before {
+    content: counter(stepct);
+    position: absolute; left: 14px; top: 12px;
+    width: 24px; height: 24px;
+    background: var(--amz-orange);
+    color: var(--amz-navy);
+    border-radius: 50%;
+    display: grid; place-items: center;
+    font-weight: 700; font-size: 12px;
+  }
+  .steps li strong { color: var(--amz-navy); }
+
+  /* ---------- Click path breadcrumb ---------- */
+  .clickpath {
+    display: flex; flex-wrap: wrap;
+    gap: 6px; align-items: center;
+    background: #fff;
+    border: 1px solid var(--border);
+    padding: 10px 12px;
+    border-radius: 8px;
+    margin: 14px 0 18px;
+  }
+  .clickpath-step {
+    background: var(--info-bg);
+    color: var(--amz-blue);
+    padding: 4px 10px;
+    border-radius: 14px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .clickpath-sep {
+    color: var(--text-muted);
+    font-weight: 700;
+  }
+
+  /* ---------- Walkthrough mini-screens ---------- */
+  .flow {
+    display: flex; gap: 12px;
+    overflow-x: auto;
+    padding: 6px 2px 14px;
+    margin: 0 -6px;
+    scrollbar-width: thin;
+  }
+  .flow::-webkit-scrollbar { height: 8px; }
+  .flow::-webkit-scrollbar-thumb { background: #ccc; border-radius: 4px; }
+  .flow-step {
+    flex: 0 0 240px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    display: flex; flex-direction: column;
+    gap: 6px;
+    scroll-snap-align: start;
+  }
+  .flow-num {
+    display: inline-flex;
+    width: 22px; height: 22px;
+    background: var(--amz-orange);
+    color: var(--amz-navy);
+    border-radius: 50%;
+    font-size: 11px; font-weight: 800;
+    align-items: center; justify-content: center;
+  }
+  .flow-title { font-size: 13px; font-weight: 700; color: var(--amz-navy); }
+  .flow-screen {
+    background: #f5f7fa;
+    border: 1px solid #d8dde5;
+    border-radius: 5px;
+    padding: 8px;
+    font-size: 11px;
+    min-height: 110px;
+  }
+  .flow-bar {
+    background: #fff; border: 1px solid #d8dde5;
+    border-radius: 3px;
+    padding: 3px 6px;
+    margin-bottom: 6px;
+    color: var(--text-muted);
+    font-size: 10px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .flow-screen-row {
+    padding: 5px 8px;
+    background: #fff;
+    border-radius: 3px;
+    margin-bottom: 3px;
+    color: var(--text);
+    border: 1px solid transparent;
+    font-size: 11px;
+  }
+  .flow-screen-row.highlight {
+    background: #fff8d1;
+    border-color: var(--amz-orange);
+    font-weight: 700;
+    box-shadow: 0 0 0 2px rgba(255,153,0,.18);
+  }
+  .flow-caption {
+    font-size: 11px;
+    color: var(--text-muted);
+    line-height: 1.45;
+  }
+  .flow-hint {
+    background: #fff8e1;
+    border-left: 2px solid #B58105;
+    padding: 5px 7px;
+    font-size: 11px;
+    border-radius: 3px;
+    color: #5a4500;
+  }
+  .flow-scroll-hint {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin: 4px 0 8px;
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  /* ---------- Mock UI ---------- */
+  .mock {
+    border: 1px solid #cdd1d6;
+    border-radius: 8px;
+    overflow: hidden;
+    margin: 16px 0;
+    box-shadow: 0 1px 3px rgba(0,0,0,.04);
+    background: #fff;
+  }
+  .mock-browser {
+    background: #f0f2f5;
+    padding: 8px 12px;
+    border-bottom: 1px solid #cdd1d6;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .mock-dots { display: flex; gap: 5px; }
+  .mock-dots span { width: 10px; height: 10px; border-radius: 50%; background: #ddd; }
+  .mock-dots span:nth-child(1) { background: #ff5f57; }
+  .mock-dots span:nth-child(2) { background: #ffbd2e; }
+  .mock-dots span:nth-child(3) { background: #28ca41; }
+  .mock-url {
+    flex: 1; background: #fff;
+    border: 1px solid #cdd1d6;
+    border-radius: 4px;
+    padding: 4px 10px;
+    font-size: 12px; color: var(--text-muted);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .mock-body { display: flex; min-height: 280px; }
+  .mock-sidebar {
+    width: 195px; background: var(--amz-navy-2); color: #fff;
+    padding: 10px 0; font-size: 12px;
+    flex-shrink: 0;
+  }
+  .mock-sidebar-header {
+    padding: 8px 14px; font-size: 10px; color: #aab2bd;
+    text-transform: uppercase; letter-spacing: .8px;
+    border-bottom: 1px solid #2c3a4d;
+    margin-bottom: 6px;
+  }
+  .mock-sidebar-item {
+    padding: 7px 14px;
+    display: flex; align-items: center; gap: 8px;
+    border-left: 3px solid transparent;
+    color: #d4d9df;
+  }
+  .mock-sidebar-item.active {
+    background: #2c3a4d;
+    border-left-color: var(--amz-orange);
+    color: #fff;
+    font-weight: 600;
+  }
+  .mock-sidebar-icon {
+    width: 16px; height: 16px;
+    background: #4a5566;
+    border-radius: 3px; flex-shrink: 0;
+  }
+  .mock-sidebar-item.active .mock-sidebar-icon { background: var(--amz-orange); }
+  .mock-main {
+    flex: 1; padding: 16px 18px; background: #EAEDED;
+    font-size: 12px; color: var(--text);
+    min-width: 0;
+  }
+  .mock-card {
+    background: #fff; padding: 12px;
+    border-radius: 6px; margin-bottom: 10px;
+    border: 1px solid #d5d9d9;
+  }
+  .mock-card-title { font-weight: 700; margin-bottom: 6px; color: var(--amz-navy); }
+  .mock-pill {
+    display: inline-block; padding: 2px 8px;
+    border-radius: 10px; font-size: 10px;
+    background: var(--success-bg); color: var(--success);
+    margin-right: 4px;
+  }
+  .mock-pill.warn { background: var(--warn-bg); color: var(--warn); }
+  .mock-pill.blue { background: var(--info-bg); color: var(--amz-blue); }
+  .mock-btn {
+    display: inline-block; padding: 5px 12px;
+    background: var(--amz-yellow); color: var(--amz-navy);
+    border-radius: 14px; font-size: 11px; font-weight: 600;
+    border: 1px solid #FCD200; margin-top: 4px;
+  }
+
+  /* ---------- Scenarios ---------- */
+  .scenarios-box {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    margin: 12px 0 18px;
+  }
+  .scenarios-head {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    background: var(--amz-navy);
+    color: #fff;
+    font-size: 12px; font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .6px;
+  }
+  .scenarios-head > div { padding: 8px 12px; }
+  .scenarios-row {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    border-top: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .scenarios-row > div { padding: 10px 12px; }
+  .scenarios-row > div:first-child {
+    font-weight: 600;
+    color: var(--amz-navy);
+    background: #fafbfc;
+  }
+
+  /* ---------- Things to Avoid ---------- */
+  .avoid-box {
+    background: var(--avoid-bg);
+    border-left: 4px solid var(--avoid-border);
+    padding: 14px 16px;
+    border-radius: 6px;
+    margin: 12px 0 18px;
+  }
+  .avoid-title {
+    font-size: 12px; font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .6px;
+    color: var(--avoid-border);
+    margin-bottom: 8px;
+  }
+  .avoid-list { list-style: none; padding-left: 0; margin: 0; }
+  .avoid-list li {
+    position: relative;
+    padding: 5px 0 5px 26px;
+    font-size: 13.5px;
+    color: #5a1812;
+    line-height: 1.5;
+  }
+  .avoid-list li::before {
+    content: "✕";
+    position: absolute;
+    left: 0; top: 5px;
+    width: 18px; height: 18px;
+    background: var(--avoid-border);
+    color: #fff;
+    border-radius: 50%;
+    display: grid; place-items: center;
+    font-size: 10px;
+    font-weight: 700;
+  }
+  .avoid-list li strong { color: #3d0c08; }
+
+  /* ---------- Remember / Memory ---------- */
+  .remember-box {
+    background: var(--remember-bg);
+    border-left: 4px solid var(--remember-border);
+    padding: 14px 16px;
+    border-radius: 6px;
+    margin: 12px 0 18px;
+  }
+  .remember-title {
+    font-size: 12px; font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .6px;
+    color: var(--remember-border);
+    margin-bottom: 8px;
+  }
+  .remember-list { list-style: none; padding-left: 0; margin: 0; }
+  .remember-list li {
+    position: relative;
+    padding: 6px 0 6px 30px;
+    font-size: 13.5px;
+    color: #2c1a4d;
+    line-height: 1.5;
+  }
+  .remember-list li::before {
+    content: "✓";
+    position: absolute;
+    left: 0; top: 6px;
+    width: 20px; height: 20px;
+    background: var(--remember-border);
+    color: #fff;
+    border-radius: 50%;
+    display: grid; place-items: center;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .remember-list li strong { color: #1a0d33; }
+  .mnemonic {
+    background: #fff;
+    border: 1px dashed var(--remember-border);
+    border-radius: 6px;
+    padding: 10px 12px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #2c1a4d;
+  }
+  .mnemonic strong { color: var(--remember-border); }
+
+  /* ---------- Overview / cards ---------- */
+  .card-grid {
+    display: grid; gap: 14px;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    margin: 16px 0;
+  }
+  .card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    cursor: pointer;
+    transition: all .15s ease;
+  }
+  .card:hover {
+    border-color: var(--amz-orange);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(0,0,0,.05);
+  }
+  .card-num {
+    font-size: 11px; color: var(--text-muted);
+    font-weight: 600; letter-spacing: .6px;
+    text-transform: uppercase;
+  }
+  .card-title {
+    font-size: 15px; font-weight: 700;
+    color: var(--amz-navy); margin: 4px 0 6px;
+  }
+  .card-desc { font-size: 13px; color: var(--text-muted); }
+
+  /* ---------- Glossary ---------- */
+  .glossary-item {
+    background: #fff; border: 1px solid var(--border);
+    border-radius: 6px; padding: 14px 16px;
+    margin-bottom: 8px;
+  }
+  .glossary-term { font-weight: 700; color: var(--amz-navy); }
+  .glossary-def { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
+
+  /* ---------- Checklist ---------- */
+  .checklist {
+    background: #fff; border: 1px solid var(--border);
+    border-radius: 8px; padding: 20px;
+    margin-bottom: 16px;
+  }
+  .checklist h3 {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 8px; margin-bottom: 12px;
+  }
+  .checklist label {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 10px 0; cursor: pointer;
+    border-bottom: 1px dashed #eef0f3;
+    font-size: 14px;
+  }
+  .checklist label:last-child { border-bottom: 0; }
+  .checklist input[type=checkbox] {
+    margin-top: 3px; width: 18px; height: 18px;
+    accent-color: var(--amz-orange);
+    flex-shrink: 0;
+  }
+  .print-btn {
+    background: var(--amz-orange); color: #fff;
+    border: 0; padding: 11px 22px;
+    border-radius: 22px; font-size: 14px;
+    font-weight: 600; cursor: pointer;
+    font-family: inherit;
+  }
+  .print-btn:hover { background: var(--amz-orange-dark); }
+  @media print {
+    .sidebar, .menu-btn, .overlay, .complete-btn, .print-btn, .module-head .crumb { display: none !important; }
+    .main { padding: 10px; max-width: 100%; }
+    .checklist { page-break-inside: avoid; }
+    .flow { flex-direction: column; }
+    .flow-step { flex: 1 1 auto; }
+  }
+
+  /* ---------- Foundation styling ---------- */
+  .foundation-grid {
+    display: grid; gap: 12px;
+    grid-template-columns: 1fr 1fr;
+    margin: 14px 0;
+  }
+  .foundation-box {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    background: #fff;
+  }
+  .foundation-box.essential { border-top: 4px solid var(--success); }
+  .foundation-box.nice { border-top: 4px solid var(--amz-blue); }
+  .foundation-box h4 {
+    margin-bottom: 8px; font-size: 13px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: .5px;
+  }
+  .foundation-box.essential h4 { color: var(--success); }
+  .foundation-box.nice h4 { color: var(--amz-blue); }
+
+  .compare-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px; margin: 14px 0;
+  }
+  .compare-box {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+  .compare-box h4 {
+    color: var(--amz-navy);
+    font-size: 14px;
+    margin-bottom: 8px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid var(--amz-orange);
+  }
+  .compare-box ul { padding-left: 18px; }
+  .compare-box li { font-size: 13px; margin-bottom: 4px; }
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (max-width: 960px) {
+    .menu-btn { display: inline-flex; }
+    .sidebar {
+      position: fixed;
+      top: 0; left: 0;
+      height: 100vh;
+      width: min(86vw, 320px);
+      transform: translateX(-100%);
+      transition: transform .25s ease;
+      box-shadow: 4px 0 14px rgba(0,0,0,.2);
+    }
+    .sidebar.open { transform: translateX(0); }
+    .close-side { display: inline-flex; align-items: center; justify-content: center; }
+    .nav-item { padding: 13px 20px; font-size: 14px; }
+    .main {
+      padding: 64px 18px 60px;
+      max-width: 100%;
+    }
+    h1 { font-size: 24px; }
+    h2 { font-size: 17px; }
+    .foundation-grid, .compare-grid { grid-template-columns: 1fr; }
+    .mock-sidebar { width: 130px; }
+    .mock-sidebar-item { padding: 6px 10px; font-size: 11px; }
+    .mock-main { padding: 12px; }
+  }
+
+  @media (max-width: 600px) {
+    body { line-height: 1.5; }
+    .menu-btn { top: 10px; left: 10px; width: 46px; height: 46px; font-size: 22px; }
+    .main { padding: 64px 14px 48px; }
+    .module-head { padding-bottom: 14px; margin-bottom: 18px; }
+    h1 { font-size: 21px; line-height: 1.25; }
+    h2 { font-size: 16px; margin: 22px 0 10px; }
+    h3 { font-size: 14px; }
+    p, li { font-size: 14px; }
+    .crumb { font-size: 11px; }
+
+    .meta-row { gap: 6px; }
+    .badge { font-size: 10.5px; padding: 3px 9px; }
+
+    .callout { padding: 11px 13px; font-size: 13.5px; border-radius: 5px; }
+    .callout strong { font-size: 11px; }
+
+    .steps li { padding: 11px 12px 11px 42px; font-size: 13.5px; margin-bottom: 7px; }
+    .steps li::before { left: 9px; width: 22px; height: 22px; font-size: 11px; }
+
+    .mock-body { flex-direction: column; }
+    .mock-sidebar {
+      width: 100%;
+      display: flex; flex-wrap: wrap;
+      padding: 6px;
+      gap: 4px;
+    }
+    .mock-sidebar-header { width: 100%; padding: 4px 6px; }
+    .mock-sidebar-item {
+      padding: 7px 10px;
+      border-left: 0;
+      border-bottom: 2px solid transparent;
+      font-size: 11px;
+      flex: 0 0 auto;
+      min-height: 30px;
+    }
+    .mock-sidebar-item.active {
+      border-left: 0;
+      border-bottom-color: var(--amz-orange);
+    }
+    .mock-main { padding: 10px; }
+
+    /* Walkthrough cards bigger and snappy on phones */
+    .flow {
+      scroll-snap-type: x mandatory;
+      gap: 10px;
+      padding-bottom: 12px;
+    }
+    .flow-step {
+      flex: 0 0 86%;
+      max-width: 86%;
+      padding: 12px;
+    }
+    .flow-screen { min-height: 130px; }
+    .flow-scroll-hint { font-size: 12px; }
+
+    /* Scenarios collapse to single column with bold "when" header */
+    .scenarios-head, .scenarios-row {
+      grid-template-columns: 1fr;
+    }
+    .scenarios-row > div { padding: 9px 12px; }
+    .scenarios-row > div:first-child {
+      background: var(--info-bg);
+      color: var(--amz-blue);
+      font-weight: 700;
+      font-size: 12px;
+      text-transform: uppercase;
+      padding: 7px 12px;
+      letter-spacing: .4px;
+    }
+    .scenarios-row > div:last-child { font-size: 13.5px; }
+    .scenarios-head { display: none; }
+
+    .clickpath { padding: 8px 10px; gap: 4px; }
+    .clickpath-step { font-size: 11px; padding: 4px 9px; }
+    .clickpath-sep { font-size: 13px; }
+
+    /* Buttons full-width with proper tap height */
+    .complete-btn, .print-btn {
+      width: 100%; text-align: center;
+      padding: 13px 22px;
+      min-height: 46px;
+      font-size: 14px;
+    }
+
+    .card-grid { grid-template-columns: 1fr; gap: 10px; }
+    .card { padding: 14px; }
+    .card-title { font-size: 14.5px; }
+    .card-desc { font-size: 12.5px; }
+
+    .avoid-box, .remember-box { padding: 12px 14px; }
+    .avoid-list li, .remember-list li { font-size: 13px; padding-left: 24px; }
+    .avoid-list li::before, .remember-list li::before { width: 18px; height: 18px; font-size: 10px; }
+    .mnemonic { font-size: 12.5px; padding: 9px 11px; }
+
+    .section-title { font-size: 16px; gap: 6px; margin: 22px 0 10px; }
+    .section-icon { width: 26px; height: 26px; font-size: 14px; }
+
+    .glossary-item { padding: 12px 14px; }
+    .glossary-term { font-size: 14px; }
+    .glossary-def { font-size: 12.5px; }
+
+    .checklist { padding: 16px; }
+    .checklist label { padding: 11px 0; font-size: 13.5px; gap: 12px; }
+    .checklist input[type=checkbox] { width: 20px; height: 20px; margin-top: 1px; }
+
+    .mock-browser { padding: 6px 10px; gap: 8px; }
+    .mock-url { font-size: 11px; padding: 3px 8px; }
+
+    code { font-size: 12px; word-break: break-all; }
+    pre, table { max-width: 100%; overflow-x: auto; }
+  }
+
+  /* Very small phones (iPhone SE, Galaxy Fold front) */
+  @media (max-width: 380px) {
+    .main { padding: 60px 11px 42px; }
+    h1 { font-size: 19px; }
+    h2 { font-size: 15px; }
+    p, li { font-size: 13.5px; }
+    .flow-step { flex: 0 0 90%; max-width: 90%; }
+    .badge { font-size: 10px; padding: 2px 8px; }
+    .brand-text { font-size: 13px; }
+    .brand-text small { font-size: 10.5px; }
+    .nav-item { font-size: 13px; padding: 12px 16px; }
+    .callout { font-size: 13px; }
+    .steps li { font-size: 13px; padding: 10px 10px 10px 38px; }
+    .steps li::before { width: 20px; height: 20px; left: 8px; font-size: 10px; }
+    .complete-btn, .print-btn { font-size: 13.5px; padding: 12px 18px; }
+  }
+
+  /* Landscape phones: keep menu button out of notch */
+  @supports (padding: max(0px)) {
+    .menu-btn {
+      top: max(10px, env(safe-area-inset-top));
+      left: max(10px, env(safe-area-inset-left));
+    }
+    .main {
+      padding-left: max(14px, env(safe-area-inset-left));
+      padding-right: max(14px, env(safe-area-inset-right));
+    }
+  }
+</style>
+</head>
+<body>
+<button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu">&#9776;</button>
+<div class="overlay" id="overlay"></div>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-logo">a</div>
+      <div class="brand-text">
+        Amazon VA Academy
+        <small>Seller Central training, 2026</small>
+      </div>
+      <button class="close-side" id="closeSide" type="button" aria-label="Close menu">&times;</button>
+    </div>
+    <div class="progress-box">
+      <div class="progress-label">
+        <span>Progress</span>
+        <span id="progressPct">0%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+  </aside>
+  <main class="main" id="main"></main>
+</div>
+
+<script>
+/* =========================================================
+   AMAZON VA TRAINING DASHBOARD — Mobile + Avoid + Remember
+   ========================================================= */
+
+const STORAGE_KEY = "amazon-va-progress";
+
+let state = {
+  active: "overview",
+  completed: {},
+};
+
+try {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (saved) state.completed = JSON.parse(saved) || {};
+} catch (e) {}
+
+/* ---------- Modules ---------- */
+const modules = [
+  { id: "overview",   type: "overview",  title: "Course Overview" },
+  { id: "foundation", type: "foundation",title: "Foundations: What VAs Must Know" },
+
+  /* ===== Week 1 ===== */
+  { id: "day1",  type: "day", week: 1, day: 1,
+    title: "Getting Oriented in Seller Central",
+    objective: "Learn the layout of Amazon Seller Central and where everything lives so you can find any tool in under 10 seconds.",
+    goal: "By the end you can name every top menu, open any sub-page from memory, and know which screens you'll touch every single day.",
+    description: "Seller Central is the website where Amazon sellers run their business — like a control panel for their store. It has menus across the top: Catalog, Inventory, Pricing, Orders, Advertising, Stores, Growth, Reports, Performance. Each menu opens many sub-pages. Today you just open every section, look around, and bookmark the screens you'll use most. Think of it like learning where the rooms are in a new office before you start doing work.",
+    mockHighlight: "Home",
+    clickpath: ["sellercentral.amazon.com", "Log in", "Pick marketplace", "Hover top menus", "Bookmark 5 pages"],
+    walkthrough: [
+      { num: 1, title: "Log in",
+        rows: [{txt:"Email or mobile number"},{txt:"Password"},{txt:"Sign In", hl:true},{txt:"Forgot password?"}],
+        bar: "sellercentral.amazon.com",
+        hint: "Use the seller's invited User account, not their main login.",
+        caption: "Go to sellercentral.amazon.com. Type the credentials. Click Sign In." },
+      { num: 2, title: "Pick marketplace",
+        rows: [{txt:"🇺🇸 United States", hl:true},{txt:"🇨🇦 Canada"},{txt:"🇬🇧 United Kingdom"},{txt:"🇲🇽 Mexico"}],
+        bar: "Top-right flag dropdown",
+        hint: "Multi-country sellers see a flag picker — pick before you do anything.",
+        caption: "Click the country flag at the top-right corner. Choose the marketplace you're working in today." },
+      { num: 3, title: "Hover top menus",
+        rows: [{txt:"Catalog"},{txt:"Inventory"},{txt:"Pricing"},{txt:"Orders", hl:true},{txt:"Advertising"}],
+        bar: "Top navigation bar",
+        hint: "Hover each menu to see what sub-pages live inside.",
+        caption: "Hover (don't click) over each top menu. A dropdown shows the sub-pages. Don't change anything — just look." },
+      { num: 4, title: "Open Account Health",
+        rows: [{txt:"Performance"},{txt:"→ Account Health", hl:true},{txt:"→ Feedback"},{txt:"→ A-to-z Claims"}],
+        bar: "Performance dropdown menu",
+        hint: "Account Health = the most important page. Bookmark it now.",
+        caption: "Click Performance → Account Health. This is the page you open first every morning." },
+      { num: 5, title: "Bookmark 5 pages",
+        rows: [{txt:"Home"},{txt:"Manage Orders"},{txt:"Manage Inventory"},{txt:"Account Health"},{txt:"Buyer Messages", hl:true}],
+        bar: "Press Ctrl/Cmd + D on each",
+        hint: "Save them in a browser folder called 'Amazon Daily'.",
+        caption: "On each page, hit Ctrl+D (Windows) or Cmd+D (Mac). Save into one folder so you can open all 5 at once." }
+    ],
+    steps: [
+      "<strong>Log in.</strong> Go to <code>sellercentral.amazon.com</code>. The seller will share their login (or invite you as a User with limited permissions — preferred). Bookmark this page.",
+      "<strong>Pick the right marketplace.</strong> Top-right corner shows a flag (US, UK, CA, etc.). If the seller operates in multiple countries, click the flag to switch.",
+      "<strong>Hover over each top menu.</strong> Catalog → Inventory → Pricing → Orders → Advertising → Stores → Growth → Reports → Performance. Open one sub-link from each. Don't change anything — just look.",
+      "<strong>Open the Home dashboard.</strong> The Home page shows sales today, units ordered, balance, and pending orders. This is your morning check-in screen.",
+      "<strong>Find Account Health.</strong> Performance → Account Health. This page is the most important page in Seller Central — it shows if Amazon is happy with the account. A score below 200 or any red metric is a fire to put out.",
+      "<strong>Find Manage Orders.</strong> Orders → Manage Orders. This is where you'll see new sales and customer info every day.",
+      "<strong>Find Manage Inventory.</strong> Inventory → Manage Inventory. This is the master list of every product the seller sells.",
+      "<strong>Find Buyer Messages.</strong> Top-right inbox icon, or Performance → Voice of the Customer. Customer questions land here. Amazon expects replies within 24 hours, every day, including weekends.",
+      "<strong>Bookmark 5 pages</strong> in your browser: Home, Manage Orders, Manage Inventory, Account Health, Buyer Messages.",
+      "<strong>Write down login questions.</strong> Note anything you don't recognize so you can ask the seller in your first check-in."
+    ],
+    scenarios: [
+      { when: "Seller offers you their personal login", do: "Politely ask to be added as a User with limited permissions instead. Settings → User Permissions → invite your email. This protects you AND them." },
+      { when: "You see a 2-Step Verification screen", do: "Ask the seller for the code. Never disable 2SV. If they want you to bypass it, refuse — it's an account-protection feature." },
+      { when: "You log in and see the wrong country", do: "Click the flag at the top-right and switch marketplaces. Don't make changes until you're certain you're in the right one." },
+      { when: "Seller Central looks blank or broken", do: "Clear cookies for amazon.com, hard refresh (Ctrl+Shift+R), or try an Incognito window. Cache issues happen weekly." },
+      { when: "You can't find a menu item the seller mentioned", do: "Use Cmd/Ctrl+F on the page, or type the feature name into Seller Central's search bar at the top. Don't guess — ask if still stuck." },
+      { when: "First day and the seller hasn't shared logins yet", do: "Don't ask twice in the same hour. Send one clear message: 'Please add iamgisrel@gmail.com as a User in Settings → User Permissions.' Then wait." }
+    ],
+    avoid: [
+      "<strong>Don't share login credentials over email or Slack as plain text.</strong> Always use a password manager (1Password, Bitwarden, LastPass).",
+      "<strong>Don't click random buttons to 'figure it out.'</strong> Saving an empty form can edit a listing. Look only — don't touch — on Day 1.",
+      "<strong>Don't use the seller's main account if you can be invited as a User.</strong> Limited permissions protect everyone if something goes wrong.",
+      "<strong>Don't memorize every screen at once.</strong> 90% of your day lives on 5 pages — focus there first.",
+      "<strong>Don't ignore browser security warnings.</strong> If Seller Central asks for 2SV, complete it. Skipping security puts the account at risk.",
+      "<strong>Don't work without a notebook.</strong> Write down every unfamiliar word. You'll forget what you didn't write within an hour."
+    ],
+    remember: [
+      "<strong>Use the 'CIPOA-SGRPM' chant</strong> for the 9 top menus: Catalog, Inventory, Pricing, Orders, Advertising — Stores, Growth, Reports, Performance, Messages. Say it 10 times each morning for the first 3 days.",
+      "<strong>Bookmark a single folder named 'Amazon Daily'</strong> with your 5 must-use pages. Opening the folder = opening the whole work session.",
+      "<strong>Take a screenshot of each page</strong> as you visit it. Drop them into a Google Doc labeled 'My Seller Central Map.' Re-read tomorrow morning.",
+      "<strong>Teach it back the same evening.</strong> Explain the 9 menus to a friend (or your phone's voice recorder) in plain English. If you can explain it, you remember it.",
+      "<strong>Re-walk the tour at the start of Day 2.</strong> Spaced repetition (visit again 24 hours later) makes the layout stick permanently.",
+      "<strong>Build muscle memory through clicks.</strong> Click each menu 5 times in a row — your fingers will remember the path before your brain does."
+    ],
+    mnemonic: "<strong>Memory hook:</strong> 'Amazon's Home is where Health lives.' Whenever you sign in, your first click is always Performance → Account Health. One click, one habit — protects the seller's account daily.",
+    tip: "Seller Central looks crowded, but 90% of a VA's daily work happens on only 4–5 pages. Don't try to memorize everything in one day — just know how to get back to the page you need.",
+    warn: "Never share login credentials over email or Slack as plain text. Always use a password manager (1Password, Bitwarden, LastPass). If the seller doesn't have one, recommend it on Day 1.",
+    practice: "Open Seller Central and time yourself navigating to: Account Health, Manage Inventory, Buyer Messages, Campaign Manager (Advertising). Goal: each click under 10 seconds."
+  },
+
+  { id: "day2",  type: "day", week: 1, day: 2,
+    title: "Product Research & Sourcing Checks",
+    objective: "Help the seller decide whether a product idea is worth selling by checking demand, competition, fees, and restrictions.",
+    goal: "Produce a one-page sourcing report on any candidate product the seller asks about, so they can say yes or no in 5 minutes.",
+    description: "Before a seller buys 500 units of a product, they need to know: Is anyone searching for it? Is the market already crowded? Will Amazon let them sell it? Will they actually make money after fees? A VA's job here is to gather the facts on a worksheet — never to make the final buying decision. Use the seller's preferred tool (Helium 10, Jungle Scout, Keepa, or just Amazon's own data) to find the numbers.",
+    mockHighlight: "Catalog",
+    clickpath: ["Helium 10 / Jungle Scout", "Pull ASIN data", "FBA Calculator", "USPTO check", "Build 1-page report"],
+    walkthrough: [
+      { num: 1, title: "Paste the ASIN",
+        rows: [{txt:"ASIN field", hl:true},{txt:"B08XYZ1234"},{txt:"Run"},{txt:"Export CSV"}],
+        bar: "Helium 10 X-ray",
+        hint: "ASIN = 10 letters/digits starting with B0.",
+        caption: "Copy the ASIN from the Amazon product page URL. Paste it into Helium 10 X-ray or Jungle Scout." },
+      { num: 2, title: "Check demand",
+        rows: [{txt:"Monthly sales: 1,240"},{txt:"Monthly revenue: $24,800"},{txt:"BSR: #4,521", hl:true},{txt:"Reviews: 487"}],
+        bar: "Demand metrics panel",
+        hint: "Under 300/month for the top-listed product = weak demand.",
+        caption: "Read the monthly sales estimate and BSR. Lower BSR = stronger seller. Above 100k BSR = slow." },
+      { num: 3, title: "Check competition",
+        rows: [{txt:"Sellers offering: 12"},{txt:"Top 10 avg reviews: 1,840", hl:true},{txt:"Top brand share: 28%"},{txt:"Price range: $19–$32"}],
+        bar: "Competitor view",
+        hint: "8+ competitors with 1,000+ reviews = saturated.",
+        caption: "Search the product name on Amazon. Look at the top 10 results' review counts. Note the price range." },
+      { num: 4, title: "Estimate fees",
+        rows: [{txt:"Selling price: $24.99"},{txt:"Referral fee: $3.75"},{txt:"FBA fee: $5.20"},{txt:"Net profit: $6.04", hl:true}],
+        bar: "FBA Revenue Calculator",
+        hint: "Google: 'Amazon FBA Revenue Calculator'. It's free.",
+        caption: "Paste the ASIN, enter selling price + unit cost. Calculator shows true profit per unit." },
+      { num: 5, title: "Build the report",
+        rows: [{txt:"ASIN: B08XYZ1234"},{txt:"Demand: ✓"},{txt:"Competition: HIGH"},{txt:"Recommendation: YELLOW", hl:true}],
+        bar: "Google Sheets — Sourcing Report",
+        hint: "Always end with Green / Yellow / Red — sellers decide faster.",
+        caption: "Fill the template. Tag each line. Add your one-sentence recommendation at the top." }
+    ],
+    steps: [
+      "<strong>Open the product idea.</strong> Paste the ASIN (Amazon's product ID, a 10-character code like B08XYZ1234) or the product link into a fresh Google Sheet row.",
+      "<strong>Check demand.</strong> Look up monthly sales estimate using Helium 10 X-ray or Jungle Scout extension. If under 300 units/month for the top-listed product, demand is weak — flag it.",
+      "<strong>Check competition.</strong> Count how many sellers offer the same product. Search the product name on Amazon, look at the top 10 results. If 8+ have over 1,000 reviews each, the niche is saturated — note it.",
+      "<strong>Check the price band.</strong> Note the highest and lowest current prices. If the price has dropped more than 20% in the last 90 days (see Keepa graph), warn the seller — margins may be shrinking.",
+      "<strong>Check restrictions.</strong> In Seller Central → Catalog → Add Products, paste the ASIN. If Amazon says \"You need approval to sell this product,\" it's a gated category. Note the gating requirement (often invoices from a wholesale supplier).",
+      "<strong>Estimate fees.</strong> Use the FBA Revenue Calculator (Google search: \"Amazon FBA Revenue Calculator\"). Paste the ASIN, enter the proposed selling price and the unit cost. The calculator shows referral fee, FBA fee, and net profit per unit.",
+      "<strong>Check IP/brand risk.</strong> Search the brand name on the USPTO Trademark Search website (free). If it's a registered trademark and the seller isn't authorized to resell it, that's a red flag — risk of getting suspended.",
+      "<strong>Compile the report.</strong> Fill in the seller's product research template with: ASIN, monthly demand, competition score (low/med/high), price range, restrictions yes/no, estimated profit per unit, brand risk yes/no, your overall recommendation (green / yellow / red).",
+      "<strong>Send the report.</strong> Share the Google Sheet or document with the seller and tag any item that needs their decision.",
+      "<strong>Log the research.</strong> Keep a master list of every product you've researched, with the date, so the seller can come back later."
+    ],
+    scenarios: [
+      { when: "Helium 10 and Jungle Scout disagree on monthly sales", do: "Don't pick one. Note BOTH numbers in the report. Check the actual product's BSR — it's the most reliable demand signal." },
+      { when: "Profit per unit comes out under $3", do: "Flag yellow. Under $3/unit means any return, ad spend, or fee bump wipes the profit. Recommend reconsidering." },
+      { when: "Product is in a gated category (needs approval)", do: "Don't research further yet. Send the gating requirements to the seller first — if they can't get invoices, the rest of the work is wasted." },
+      { when: "Product is a registered trademark held by another company", do: "Stop. Flag red immediately. Selling other brands without authorization is the fastest way to get suspended." },
+      { when: "Keepa graph shows prices dropping 30%+ in 90 days", do: "Flag yellow with the chart screenshot. Margins are eroding — the seller needs to know before they buy." },
+      { when: "Seller asks 'should I sell this?'", do: "Never answer yes/no. Reply: 'Here's the data, here's the risk, my recommendation is green/yellow/red. Final call is yours.'" },
+      { when: "You see 'Restricted Product' badge", do: "It's banned (weapons, recalled items, etc.). Stop research. Tell the seller it's a no-go." }
+    ],
+    avoid: [
+      "<strong>Don't make the buying decision.</strong> Your job is data, not yes/no. The seller's money, the seller's call.",
+      "<strong>Don't trust a single tool's number.</strong> Cross-check Helium 10 vs. Jungle Scout vs. live BSR. If they disagree wildly, dig deeper.",
+      "<strong>Don't skip the IP check.</strong> A $50 product with a trademark issue can cost a seller their entire account.",
+      "<strong>Don't ignore Keepa's price history.</strong> A flat price for 6 months is healthy. Sawtooth or downward = competitors squeezing margin.",
+      "<strong>Don't quote estimated profit without fees.</strong> Always run the FBA Revenue Calculator. Hidden fees (storage, returns processing) sink rookie sellers.",
+      "<strong>Don't research without a template.</strong> Free-form notes get lost. Same Google Sheet, same columns, every time."
+    ],
+    remember: [
+      "<strong>Use the 'D-C-P-R-F-I' framework:</strong> Demand, Competition, Price band, Restrictions, Fees, IP — every report, every time. Six checks, no skipping.",
+      "<strong>Save 3 example reports</strong> (one green, one yellow, one red) as templates. New research = copy a template, swap the numbers.",
+      "<strong>Bookmark the FBA Revenue Calculator and USPTO Trademark Search.</strong> If you have to Google them every time, you'll skip them when you're tired.",
+      "<strong>Set a timer for 20 minutes per product.</strong> Forces you to use the template and not rabbit-hole.",
+      "<strong>End every report with one sentence.</strong> 'I recommend GREEN because demand is strong, fees leave $8/unit, no IP risk.' Sellers remember the sentence, not the spreadsheet.",
+      "<strong>Review your past reports monthly.</strong> Did your 'green' picks actually sell? Tracking your hit rate is how you get better fast."
+    ],
+    mnemonic: "<strong>Memory hook:</strong> 'Decisions Come Pre-Researched, Free-of-Issues' → D, C, P, R, F, I — the six checks in order. Say it before you start every product.",
+    tip: "Sellers often ask, \"Should I sell this?\" Your answer is never yes or no — it's \"here are the numbers, the recommendation, and the risks.\" Decisions are theirs; you give them clean data.",
+    warn: "Don't trust just one source. If Helium 10 says 800 units/month and Jungle Scout says 80, something's off. Cross-check with the listing's Best Seller Rank (BSR) on the actual Amazon page.",
+    practice: "Pick any random product on Amazon, fill in a sourcing report from scratch in 20 minutes or less. Repeat 5 times in your first week to get fast."
+  },
+
+  { id: "day3",  type: "day", week: 1, day: 3,
+    title: "Creating New Product Listings",
+    objective: "Build a brand-new product page on Amazon so the seller can start selling that item.",
+    goal: "Publish a fully optimized listing with title, bullets, description, images, and backend keywords that goes live within 24 hours.",
+    description: "A product listing is the page customers see when they shop. It has a title, photos, 5 bullet points, a long description, and \"backend\" search terms that customers don't see but Amazon uses to match searches. As a VA you'll either create listings from scratch (for brand-new products) or fix existing ones. Today we focus on creating from scratch — the seller will give you the product details, photos, and target keywords.",
+    mockHighlight: "Catalog",
+    clickpath: ["Catalog", "Add Products", "Pick category", "Fill Vital Info", "Upload images", "Save & publish"],
+    walkthrough: [
+      { num: 1, title: "Add Products",
+        rows: [{txt:"Search Amazon's catalog"},{txt:"I'm adding a product not sold on Amazon", hl:true},{txt:"Add via spreadsheet"},{txt:"Add a Variation"}],
+        bar: "Catalog → Add Products",
+        hint: "Only click 'not sold on Amazon' if it's brand new.",
+        caption: "Click Catalog → Add Products. If the product is brand new, click 'I'm adding a product not sold on Amazon'." },
+      { num: 2, title: "Pick category",
+        rows: [{txt:"Home & Kitchen"},{txt:"Beauty"},{txt:"Sports & Outdoors", hl:true},{txt:"Pet Supplies"},{txt:"Tools"}],
+        bar: "Category search",
+        hint: "Pick the most specific match — wrong category = lower sales.",
+        caption: "Search the exact product type. Pick the deepest, most specific sub-category Amazon offers." },
+      { num: 3, title: "Vital Info",
+        rows: [{txt:"Product Title", hl:true},{txt:"Brand Name"},{txt:"Manufacturer"},{txt:"UPC/EAN"}],
+        bar: "Vital Info tab",
+        hint: "Title pattern: Brand + Feature + Type + Size/Color.",
+        caption: "Stay under 150 characters. Match the pattern. Save halfway through — browser crashes happen." },
+      { num: 4, title: "Upload images",
+        rows: [{txt:"Main image (white BG)", hl:true},{txt:"Lifestyle"},{txt:"Infographic"},{txt:"In-use"},{txt:"Back of package"}],
+        bar: "Images tab",
+        hint: "7–9 images. Main image MUST be pure white background.",
+        caption: "Upload all 7–9 images in order. Drag to reorder. Main image fills 85% of the frame." },
+      { num: 5, title: "Save & publish",
+        rows: [{txt:"Save and finish later"},{txt:"Save and finish", hl:true},{txt:"Discard"}],
+        bar: "Bottom of page",
+        hint: "Live in 15 min – 24 hr. Check tomorrow.",
+        caption: "Click Save and finish. Amazon processes. Search the title on Amazon tomorrow to confirm it's live." }
+    ],
+    steps: [
+      "<strong>Go to Catalog → Add Products.</strong> Click the link \"I'm adding a product not sold on Amazon\" if the product is brand new (no one else sells it yet). For a product that already exists, search by UPC/EAN or product name first.",
+      "<strong>Pick the right category.</strong> Amazon will ask which category the product belongs to (Home & Kitchen, Beauty, Pet Supplies, etc.). The wrong category means lower sales. Search the exact product type and pick the most specific match.",
+      "<strong>Fill in Vital Info.</strong> Product Title (max 200 characters, but stay under 150 for cleaner display), Brand Name, Manufacturer. The title should follow this pattern: Brand + Key Feature + Product Type + Size/Color/Quantity.",
+      "<strong>Add identifiers.</strong> UPC or EAN barcode (12–13 digit code on the product package). If the brand is GTIN-exempt and registered with Amazon Brand Registry, you can skip this — the seller will tell you.",
+      "<strong>Upload images.</strong> Click the Images tab. Amazon requires the main image on a pure white background, product fills 85% of the frame, no text/logos/people. Upload 7–9 photos: main, lifestyle, infographic, scale comparison, packaging, in-use, back of product.",
+      "<strong>Write 5 bullet points.</strong> Each bullet starts with a benefit in CAPS, then explains it in a sentence. Example: <code>PREMIUM STAINLESS STEEL — built to last 10+ years, never rusts, dishwasher safe</code>. Keep each bullet under 200 characters.",
+      "<strong>Write the product description.</strong> 1,000–2,000 characters describing the product, who it's for, and why they need it. Use short paragraphs. (Brand Registered sellers can replace this with A+ Content — see Day 10.)",
+      "<strong>Add backend search terms.</strong> Click the Keywords tab. Fill the Search Terms field with up to 250 bytes (about 250 characters) of keywords customers might search but that aren't in your title/bullets. No commas, no repeats, no brand names of competitors.",
+      "<strong>Set price and inventory.</strong> Offer tab → enter the price, condition (New), quantity. If using FBA (Amazon ships it), don't set quantity here — that comes when you ship inventory in.",
+      "<strong>Save and publish.</strong> Click Save and finish at the bottom. The listing usually goes live within 15 minutes to 24 hours. Check the next day to confirm it appears in search."
+    ],
+    scenarios: [
+      { when: "Amazon says 'This product already exists' when you search the UPC", do: "Don't create a duplicate. Find the existing ASIN and add your offer to it. Duplicates get suppressed and waste a day's work." },
+      { when: "Seller doesn't have a UPC barcode", do: "Check if they're in Brand Registry. If yes, request GTIN exemption. If no, they must buy UPCs from GS1 — not cheap third-party ones." },
+      { when: "Listing won't save — error about category", do: "Open the seller's Brand Registry status. Some categories (Beauty, Grocery, Topicals) require pre-approval. Apply first." },
+      { when: "Main image gets rejected for 'background not white'", do: "Open the image in Canva or Photoshop. Set background to pure #FFFFFF. Re-upload. Amazon checks pixel-perfect white." },
+      { when: "Bullet points show as plain text without bolding", do: "Amazon strips most formatting. Use CAPS for emphasis, not asterisks or HTML. Each bullet starts with a benefit phrase in CAPS." },
+      { when: "Title gets cut off in search results", do: "Trim to under 80 characters for the most important keywords up front. Mobile shoppers only see the first 60–80 characters." }
+    ],
+    avoid: [
+      "<strong>Don't keyword-stuff the title.</strong> 'Bottle Water Stainless Insulated Hot Cold Bottle 32oz Bottle' reads like spam. Amazon's algorithm and customers both penalize it.",
+      "<strong>Don't use competitor brand names</strong> ('like Yeti', 'compatible with Apple' without proof). Bots flag these and suppress the listing.",
+      "<strong>Don't claim health benefits</strong> ('cures', 'heals', 'FDA approved') unless the seller has documentation. This causes suspensions.",
+      "<strong>Don't paste from Microsoft Word.</strong> It carries hidden formatting that breaks the listing. Always type into a plain Google Doc first, then into Seller Central.",
+      "<strong>Don't change everything at once after going live.</strong> Wait 14 days before editing — Amazon needs time to index the new listing.",
+      "<strong>Don't forget to set price BEFORE going live.</strong> A listing with no price defaults to suppressed. Always fill the Offer tab."
+    ],
+    remember: [
+      "<strong>'V-I-K-O' for the four tabs:</strong> Vital Info → Images → Keywords → Offer. Always in that order, no skipping.",
+      "<strong>Title pattern lives in a sticky note</strong> next to your monitor: <code>Brand + Feature + Product Type + Size/Color/Pack</code>. Glance at it every time you write a title.",
+      "<strong>Save the 'Add a Product' form as a screenshot</strong> with each field labeled. New listings = follow the screenshot.",
+      "<strong>Build a 'good listing' swipe file.</strong> Save 10 listings you admire (across different categories). Copy their structure, not their words.",
+      "<strong>Write the bullets in Google Docs first.</strong> Read out loud — if it doesn't sound like a human, rewrite it.",
+      "<strong>Always check the next day at 9am.</strong> Same time = same habit. The listing should be live and searchable. If not, fix immediately."
+    ],
+    mnemonic: "<strong>Memory hook:</strong> 'Very Important Keywords Offered' = V.I.K.O. Four tabs, four steps, never skip. Run the order in your head before clicking Add Products.",
+    tip: "Always copy the title and bullets into a Google Doc first, then paste into Seller Central. If your browser crashes mid-listing, you lose everything otherwise.",
+    warn: "Never use other brands' trademarked words in your listing (\"like Yeti\", \"compatible with Apple\" without proof). Amazon's bots flag these and may suppress the listing.",
+    practice: "Use Amazon's free template (Catalog → Add Products → Add via spreadsheet → download category template) and fill in a fake product start-to-finish. Don't submit — just practice the fields."
+  },
+
+  { id: "day4",  type: "day", week: 1, day: 4,
+    title: "Optimizing Listings with Keywords",
+    objective: "Improve an existing product page so it ranks higher in Amazon search and converts more shoppers into buyers.",
+    goal: "Take a listing with weak sales and rewrite the title, bullets, description, and backend keywords using research-backed terms — measurably lifting impressions and clicks within 2 weeks.",
+    description: "Listing optimization is the most common ongoing task for an Amazon VA. Customers find products by typing keywords — \"stainless steel water bottle 32oz\" — and Amazon shows the listings that best match those words AND have the best history of converting (turning visits into sales). Your job: figure out the keywords real shoppers use, place them naturally in the listing, and remove weak/irrelevant words.",
+    mockHighlight: "Catalog",
+    clickpath: ["Helium 10 Cerebro", "Export top 50 keywords", "Sort 3 buckets", "Rewrite title/bullets", "Update in Seller Central"],
+    walkthrough: [
+      { num: 1, title: "Pull keyword data",
+        rows: [{txt:"ASIN field"},{txt:"B08XYZ1234"},{txt:"Get keywords", hl:true},{txt:"Export"}],
+        bar: "Helium 10 Cerebro",
+        hint: "Free alternative: Amazon Brand Analytics (Brand Registered only).",
+        caption: "Open Cerebro, paste the ASIN, click Get Keywords. Export top 50 by search volume that are relevant." },
+      { num: 2, title: "Sort 3 buckets",
+        rows: [{txt:"Primary (1–2 terms)"},{txt:"Secondary (5–10)", hl:true},{txt:"Long-tail (10+)"}],
+        bar: "Google Sheets — keyword sort",
+        hint: "Color-code each bucket so placement is obvious.",
+        caption: "Sort by search volume + relevance. Primary goes in title. Secondary in bullets. Long-tail in backend." },
+      { num: 3, title: "Rewrite title",
+        rows: [{txt:"Brand"},{txt:"Primary keyword", hl:true},{txt:"2–3 features"},{txt:"Size/Color"}],
+        bar: "New title draft",
+        hint: "Primary keyword in first 80 characters.",
+        caption: "Build the new title. Stay under 150 characters. Read it aloud — does a human say it? Good." },
+      { num: 4, title: "Edit in Seller Central",
+        rows: [{txt:"Inventory"},{txt:"→ Manage Inventory", hl:true},{txt:"→ Edit SKU"},{txt:"→ Save"}],
+        bar: "Inventory → Manage Inventory",
+        hint: "Find the SKU, click Edit (not the whole row).",
+        caption: "Inventory → Manage Inventory → search SKU → Edit. Paste new title, bullets, search terms. Save." },
+      { num: 5, title: "Track results",
+        rows: [{txt:"Reports"},{txt:"→ Business Reports"},{txt:"→ Sales and Traffic", hl:true},{txt:"Export 14 days"}],
+        bar: "Reports → Business Reports",
+        hint: "Compare same-length window before and after.",
+        caption: "Wait 14 days, then pull Business Reports. Compare sessions, page views, conversion. Log results." }
+    ],
+    steps: [
+      "<strong>Pull keyword data.</strong> Open Helium 10 Cerebro, Jungle Scout Keyword Scout, or Amazon Brand Analytics (free if Brand Registered). Enter the seller's ASIN. Export the top 50 keywords by search volume that are also relevant to the product.",
+      "<strong>Sort keywords into 3 buckets.</strong> Primary (1–2 highest-volume terms most relevant), Secondary (5–10 related terms), Long-tail (specific phrases like \"stainless steel water bottle for hiking 32oz\"). Mark each in your spreadsheet.",
+      "<strong>Rewrite the title.</strong> Place the primary keyword in the first 80 characters. Format: <code>Brand + Primary Keyword + 2–3 Key Features + Size/Color/Pack</code>. Stay readable — don't keyword-stuff. Under 150 characters total.",
+      "<strong>Rewrite the 5 bullets.</strong> Place secondary keywords naturally in each bullet's text. Each bullet still starts with a benefit in CAPS. Customers read these — make them persuasive, not robotic.",
+      "<strong>Rewrite the product description (or update A+ Content).</strong> Weave in long-tail keywords. If the seller is Brand Registered, A+ Content is far more visible — focus effort there.",
+      "<strong>Fill backend search terms.</strong> Add every keyword that didn't fit in the visible listing. Don't duplicate words. No quotes, no commas, no special characters — just words separated by spaces.",
+      "<strong>Check image alt text and infographics.</strong> Add 1–2 infographic images that visually call out the top features. Amazon shows these in mobile carousel; they boost conversion 10–20%.",
+      "<strong>Update in Seller Central.</strong> Inventory → Manage Inventory → find the SKU → Edit. Paste your new title, bullets, description, and search terms. Save.",
+      "<strong>Wait 24–48 hours.</strong> Amazon needs time to re-index. Don't panic if ranking drops slightly during this window — it usually recovers and improves.",
+      "<strong>Track results.</strong> After 14 days, check Business Reports → Detail Page Sales and Traffic. Compare sessions, page views, and conversion rate to the prior 14 days. Record in the seller's optimization log."
+    ],
+    scenarios: [
+      { when: "Sessions are healthy but conversion is low", do: "It's a listing problem (not a traffic problem). Fix main image first, then bullets, then price. Don't touch keywords yet." },
+      { when: "Conversion is healthy but sessions are dropping", do: "It's a traffic problem. Push keywords harder, boost PPC, check if a competitor knocked you out of search rank." },
+      { when: "Optimizing a listing with 1000+ reviews and stable sales", do: "Tread very carefully. Change one element only. A 'better' title can wipe out years of indexing." },
+      { when: "Backend search terms field rejects your keywords", do: "Remove special characters, hyphens, commas. Amazon accepts only words + spaces. Max 250 bytes (≈250 chars)." },
+      { when: "Listing rank drops the day after your edit", do: "Wait 7 more days. Amazon re-indexes slowly. If it doesn't recover, revert to the previous version (always save the old copy)." },
+      { when: "Seller asks 'why didn't sales jump immediately?'", do: "Explain: optimization affects discovery, not existing customers. Results show in 14–30 days as new shoppers find the listing." }
+    ],
+    avoid: [
+      "<strong>Don't change the title, bullets, AND images all at once.</strong> If sales drop you'll have no idea what caused it. Change one element at a time.",
+      "<strong>Don't duplicate keywords across title and backend.</strong> Amazon doesn't reward repetition; it wastes your 250-byte limit.",
+      "<strong>Don't use competitor brand names in backend.</strong> Amazon detects and suppresses. Includes 'similar to [Brand]' too.",
+      "<strong>Don't paste keywords as a comma-separated list.</strong> Amazon's backend uses spaces only — commas waste characters.",
+      "<strong>Don't ignore image optimization.</strong> The single highest-impact change is usually the main image, not the title.",
+      "<strong>Don't optimize without a baseline.</strong> Always screenshot the 'before' sessions/conversion. Otherwise you can't prove your work."
+    ],
+    remember: [
+      "<strong>'Sessions vs. Conversion' is your diagnostic compass.</strong> Two numbers, two diagnoses. Learn this and 80% of listing problems get solved fast.",
+      "<strong>Three-bucket rule:</strong> Primary → title. Secondary → bullets. Long-tail → backend. Never mix. Print it as a sticky note.",
+      "<strong>Always save the BEFORE version</strong> in a Google Doc named '[ASIN]-before-[date]'. Lets you revert in one paste if things go wrong.",
+      "<strong>Schedule a 14-day calendar reminder</strong> the moment you push an edit. The reminder = your audit habit. Without it, you'll never measure your wins.",
+      "<strong>Read every new title out loud.</strong> If it sounds like a robot, customers will skip it. The 'mouth test' beats any tool.",
+      "<strong>Build a wins file.</strong> Every optimization that moved metrics gets a row: ASIN, change, before, after. After 6 months, you'll spot patterns no course teaches."
+    ],
+    mnemonic: "<strong>Memory hook:</strong> 'Primary Tops, Secondary Speaks, Long-tail Hides' — three keyword buckets, three places, three jobs. Title = visible. Bullets = persuasive. Backend = invisible.",
+    tip: "The single highest-impact change is usually the main image. If sessions are okay but conversion is low, fix the main image before touching anything else.",
+    warn: "Don't change the title, bullets, AND images all at once. If sales drop you'll have no idea what caused it. Change one element at a time, wait 14 days, measure, then change the next.",
+    practice: "Pick the seller's worst-performing listing. Run a full optimization pass and present a before/after Google Doc. Schedule a 14-day check-in to see results."
+  },
+
+  { id: "day5",  type: "day", week: 1, day: 5,
+    title: "Buyer Messages & Customer Service",
+    objective: "Respond to every customer message professionally and on time so the seller maintains a healthy response-rate metric.",
+    goal: "Reply to 100% of buyer messages within 24 hours, in the seller's brand voice, resolving the issue in the first reply when possible.",
+    description: "Buyer-Seller Messaging is Amazon's built-in inbox for customer questions about orders, product use, returns, and complaints. Amazon measures sellers on Late Response Rate — if more than 10% of messages are answered after 24 hours, the seller gets warned. Your job is to check the inbox at least twice a day, reply to every message, and flag anything that needs the seller's decision (refunds, custom requests, threats of negative reviews).",
+    mockHighlight: "Messages",
+    clickpath: ["Top-right envelope", "Filter unread", "Classify", "Paste template", "Personalize", "Send"],
+    walkthrough: [
+      { num: 1, title: "Open inbox",
+        rows: [{txt:"🔔 Notifications"},{txt:"✉️ Messages (4)", hl:true},{txt:"⚙️ Settings"},{txt:"🏳️ Marketplace"}],
+        bar: "Top-right toolbar",
+        hint: "Or: Performance → Voice of the Customer → Messages.",
+        caption: "Click the envelope icon in the top-right corner. Number = unread count." },
+      { num: 2, title: "Filter unread",
+        rows: [{txt:"All"},{txt:"Unread", hl:true},{txt:"Older than 18 hours"},{txt:"Older than 24 hours (RED)"}],
+        bar: "Filter dropdown",
+        hint: "Always sort by oldest unread first.",
+        caption: "Click Unread. Then sort oldest first. Red-flagged messages are past Amazon's 24-hour SLA." },
+      { num: 3, title: "Classify",
+        rows: [{txt:"Product question"},{txt:"Shipping question"},{txt:"Refund/return", hl:true},{txt:"Complaint"},{txt:"Spam"}],
+        bar: "Mental classification",
+        hint: "5 buckets cover 95% of messages.",
+        caption: "Read the whole message. Decide which of the 5 categories. Each has a template." },
+      { num: 4, title: "Paste template",
+        rows: [{txt:"Refund-defective template", hl:true},{txt:"Refund-not-needed template"},{txt:"Replace + apology"}],
+        bar: "Google Doc — Reply Templates",
+        hint: "One folder, named templates, ready to paste.",
+        caption: "Open your template doc. Find the right one. Paste into Amazon's reply box." },
+      { num: 5, title: "Personalize & send",
+        rows: [{txt:"Customer name"},{txt:"Order #"},{txt:"Product name"},{txt:"One detail from their message", hl:true},{txt:"Send"}],
+        bar: "Reply box",
+        hint: "One personal detail proves you actually read it.",
+        caption: "Swap in name, order #, and one specific detail. Click Send. Mark in your tracker." }
+    ],
+    steps: [
+      "<strong>Open the inbox.</strong> Top-right of Seller Central, click the envelope icon, or go to Performance → Voice of the Customer → Customer Messages.",
+      "<strong>Filter by unread.</strong> Sort to show unanswered messages first. The system flags messages older than 18 hours in yellow and over 24 hours in red.",
+      "<strong>Read the whole message.</strong> Don't skim. Customer's order # is usually shown in the subject line — click it to open the order details in a separate tab so you have context.",
+      "<strong>Classify the request</strong> into one of: product question (how to use it), shipping question (where is my package), refund/return, replacement, complaint, custom request, spam/marketing.",
+      "<strong>Pick the right template.</strong> The seller should give you a Google Doc with templates for each category. Paste the right one, then personalize: customer's name, order number, product name, and one detail that proves you read their message.",
+      "<strong>For shipping questions:</strong> open the order in Manage Orders, click Track Package, copy the carrier's tracking link, paste into the reply with the latest status.",
+      "<strong>For product questions:</strong> answer with one paragraph + a link to the product page or a short how-to step list. Never tell the customer to search Google.",
+      "<strong>For refund/return requests:</strong> if it's a clear case (defective, broken, wrong item), follow the seller's pre-approved policy. If unclear or high-value, flag the message in Slack and wait for the seller's decision before responding.",
+      "<strong>Mark as \"No response needed\"</strong> only for true spam (vendor pitches, marketing). Amazon counts these correctly if marked.",
+      "<strong>Log everything.</strong> Keep a running spreadsheet: date, order #, customer name, issue, your reply, outcome. This helps the seller spot patterns (e.g., \"5 people asked about the lid this week — let's add it to the FAQ\")."
+    ],
+    scenarios: [
+      { when: "Check inbox at start of shift (morning)", do: "9am sharp every day. Sort by oldest. Reply to red-flagged (24hr+) first. Set a 12-hour reminder to check again." },
+      { when: "Check inbox before logging off (afternoon)", do: "2pm and 5pm checks catch evening messages on time. Never leave the day with anything older than 12 hours unread." },
+      { when: "Customer is angry or rude", do: "Stay calm. Use the apology + solution template. Never match their energy. Amazon screens messages — defensiveness = policy violation." },
+      { when: "Customer asks for refund outside Amazon's system ('send me PayPal')", do: "Refuse politely. 'Refunds must be processed through Amazon to protect both of us.' Process inside the order via Manage Orders." },
+      { when: "Customer threatens negative review unless you give them free product", do: "Flag to seller immediately. This is review extortion — Amazon will side with the seller if you report it via Help → Contact Us → Buyer Communication." },
+      { when: "Message is in a foreign language", do: "Use Google Translate. Reply in their language using the same translator. Always include the English version below." },
+      { when: "Customer asks a product question you don't know", do: "Ask the seller in Slack. Reply to customer: 'I'm checking with our team and will get back to you within 24 hours.' Don't guess." },
+      { when: "Auto-replies / vendor pitches / spam", do: "Mark as 'No response needed.' Amazon counts these correctly — your response rate stays clean." }
+    ],
+    avoid: [
+      "<strong>Don't reply with emotion.</strong> Rude customer? Still polite. Amazon's algorithm reads every word — defensive replies trigger policy flags.",
+      "<strong>Don't offer refunds outside Amazon's system.</strong> 'Just send your PayPal' = TOS violation = account suspension.",
+      "<strong>Don't ask the customer to search Google or YouTube.</strong> Answer in the reply, or paste the link directly.",
+      "<strong>Don't promise something the seller hasn't approved</strong> (custom orders, bulk discounts, freebies). Flag those, never commit.",
+      "<strong>Don't mark a real customer message as 'No response needed.'</strong> Amazon catches this and counts it as a Late Response.",
+      "<strong>Don't skip the personalization step.</strong> Generic copy-paste replies are obvious and tank customer satisfaction scores."
+    ],
+    remember: [
+      "<strong>2 inbox checks per day, minimum:</strong> 9am and 4pm. Set phone alarms. Missing the 24-hour SLA is the #1 way Amazon dings sellers.",
+      "<strong>5 categories, 5 templates.</strong> Memorize the categories: product / shipping / refund / replacement / complaint. Templates live in one Google Doc, indexed.",
+      "<strong>Personalize with one fact.</strong> Use one specific detail from their message in every reply. 'I see you mentioned the lid wasn't sealing...' = the magic line.",
+      "<strong>Log every message.</strong> Date, name, order, issue, outcome. Weekly review reveals product issues sellers can fix at the source.",
+      "<strong>Use a sandbox account to practice tone.</strong> Write 5 fake angry-customer replies. Have the seller score them. Iterate on the templates.",
+      "<strong>End every reply with one warm line.</strong> 'Thanks for choosing [brand]' or 'Wishing you a great week.' Customers remember the closing sentence."
+    ],
+    mnemonic: "<strong>Memory hook:</strong> 'Read, Reply, Record' — 3 R's per message. Read the whole thing, reply with template + personal detail, record in your tracker. Three R's, zero misses.",
+    tip: "Always reply with a polite, professional tone — even when the customer is rude. Amazon screens messages and a defensive reply can trigger a policy violation.",
+    warn: "Never offer a refund or replacement outside Amazon's system (\"send me your PayPal and I'll refund you directly\"). That's a TOS violation that gets accounts suspended.",
+    practice: "Write 5 reusable templates today: shipping delay, product question, return request, replacement request, thank-you for positive feedback. Get the seller to approve them."
+  },
+
+  /* ===== Week 2 ===== */
+  { id: "day6",  type: "day", week: 2, day: 6,
+    title: "A-to-z Claims, Returns & Refunds",
+    objective: "Handle returns, refunds, and Amazon A-to-z Guarantee claims so the seller minimizes lost money and protects the account.",
+    goal: "Every return processed within 24 hours, every A-to-z claim responded to before the 7-day deadline, and zero claims lost due to no response.",
+    description: "Returns happen on every Amazon store. For FBA items, Amazon handles the return automatically and refunds the customer — your job is to review reports and dispute reimbursements. For FBM (seller-fulfilled) items, you handle every step. A-to-z claims are an escalation: when a customer feels the seller didn't fix a problem, they file with Amazon. The seller has 7 days to respond, or Amazon refunds the customer and counts it against the account.",
+    mockHighlight: "Performance",
+    clickpath: ["Orders → Manage Returns", "Performance → A-to-z Claims", "Represent Order", "Attach evidence", "Submit before 7 days"],
+    walkthrough: [
+      { num: 1, title: "Manage Returns",
+        rows: [{txt:"Orders"},{txt:"→ Manage Orders"},{txt:"→ Manage Returns", hl:true},{txt:"→ Return Reports"}],
+        bar: "Orders dropdown",
+        hint: "Review last 7 days every Monday.",
+        caption: "Click Orders → Manage Returns. Filter by date range. Sort by return reason." },
+      { num: 2, title: "A-to-z Claims",
+        rows: [{txt:"Performance"},{txt:"→ A-to-z Guarantee Claims", hl:true},{txt:"→ Feedback"},{txt:"→ Chargeback Claims"}],
+        bar: "Performance dropdown",
+        hint: "Check every morning — 7-day clock is brutal.",
+        caption: "Performance → A-to-z Guarantee Claims. Every new claim shows a Respond By date. Sort by deadline." },
+      { num: 3, title: "Represent Order",
+        rows: [{txt:"Customer claim summary"},{txt:"Order details"},{txt:"Represent Order", hl:true},{txt:"Withdraw"}],
+        bar: "Claim detail page",
+        hint: "Click Represent Order to submit your response.",
+        caption: "Open the claim. Read the customer's complaint. Click Represent Order to write the response." },
+      { num: 4, title: "Write 4-sentence response",
+        rows: [{txt:"What was ordered"},{txt:"What was delivered"},{txt:"Customer's claim"},{txt:"Proof + tracking", hl:true}],
+        bar: "Response text box",
+        hint: "Address Amazon, not the customer. Factual tone.",
+        caption: "4–5 sentences. Order details, delivery confirmation, your action, tracking link. Attach photos." },
+      { num: 5, title: "Submit & track",
+        rows: [{txt:"Attach evidence"},{txt:"Review"},{txt:"Submit Response", hl:true},{txt:"→ Track outcome"}],
+        bar: "Bottom of claim form",
+        hint: "Don't wait until day 6. Submit within 48 hrs.",
+        caption: "Click Submit. Outcome arrives in 2–5 days: Withdrawn, Granted (seller), or Granted (buyer)." }
+    ],
+    steps: [
+      "<strong>Open the returns dashboard.</strong> Orders → Manage Returns. Filter by date — review last 7 days every Monday.",
+      "<strong>Review each return reason.</strong> Common reasons: \"No longer needed\" (no action), \"Defective\" (issue a replacement or refund per seller policy), \"Arrived damaged\" (file a carrier claim if FBM, file an FBA reimbursement claim if FBA).",
+      "<strong>For FBM returns:</strong> Send the customer a prepaid return label (link in the return record). Once Amazon shows the return delivered to the seller's warehouse, issue refund via Manage Returns → Refund Order.",
+      "<strong>For FBA returns:</strong> Amazon already refunded the customer. Wait 30–45 days, then check the FBA Customer Returns Report (Reports → Fulfillment → Customer Returns). If a returned unit was destroyed or marked \"customer damage\" but Amazon didn't reimburse, file a reimbursement claim.",
+      "<strong>Watch for A-to-z claims.</strong> Performance → A-to-z Guarantee Claims. Every claim has a Respond by date (7 days from filing). Open every new claim immediately.",
+      "<strong>Respond to A-to-z claims.</strong> Click Represent Order. In the response box, explain in 3–5 sentences: what was ordered, what was delivered, what the customer claims, and the proof (tracking number, photos, return label sent). Attach evidence files. Be factual and respectful.",
+      "<strong>Common A-to-z outcomes:</strong> Withdrawn (customer drops it — best case), Granted in seller's favor (Amazon sides with the seller — no impact), Granted in buyer's favor (Amazon refunds; counts against Order Defect Rate). Track outcomes in a spreadsheet.",
+      "<strong>Process chargebacks.</strong> Performance → Chargeback Claims. Same response process as A-to-z, also a 7-day window.",
+      "<strong>File SAFE-T claims for FBA refunds you disagree with.</strong> Performance → Voice of the Customer → SAFE-T Claim. Use when FBA refunded a customer who clearly damaged the product or made a fraudulent return.",
+      "<strong>Weekly report.</strong> Every Friday, send the seller a summary: # returns, refund $, # A-to-z claims, win/loss ratio, reimbursements recovered."
+    ],
+    scenarios: [
+      { when: "A-to-z claim filed today", do: "Respond within 48 hours — don't wait until day 6. Late responses = automatic loss." },
+      { when: "Customer claims item never arrived but tracking shows delivered", do: "Attach the tracking screenshot showing delivery + GPS coordinates if carrier provides. Most of these get won." },
+      { when: "Customer claims item was damaged", do: "Ask for photos politely (within Amazon's messaging system). Use photos + 'we apologize, refund issued' for a quick resolve before A-to-z." },
+      { when: "FBA refund issued but the item was clearly customer damage", do: "File a SAFE-T claim within 30 days. Performance → SAFE-T Claim → fill the form → attach photos from FBA Returns report." },
+      { when: "Customer cancels A-to-z and accepts refund instead", do: "Best outcome — process the refund immediately, mark in tracker, thank the customer." },
+      { when: "Amazon grants claim in buyer's favor despite your evidence", do: "Don't argue further. Track it in your weekly report. If you see a pattern (3+ losses on the same SKU), investigate the listing — usually a misleading title or photo." },
+      { when: "Return arrives in different condition than customer described", do: "FBA: file reimbursement claim with photos. FBM: photograph it, file SAFE-T or carrier claim if applicable." }
+    ],
+    avoid: [
+      "<strong>Don't argue with the customer in an A-to-z response.</strong> Address Amazon directly. Emotional responses always get sided against.",
+      "<strong>Don't wait until day 6 of 7 to respond.</strong> Submit within 48 hours. Late or rushed responses lose.",
+      "<strong>Don't ignore SAFE-T claims.</strong> Money you can recover is left on the table if you skip these monthly.",
+      "<strong>Don't refund outside Amazon's system to make a customer drop a claim.</strong> TOS violation = account risk.",
+      "<strong>Don't promise the customer a result in your A-to-z response.</strong> Amazon decides — never say 'I will refund' or 'Amazon will side with me.'",
+      "<strong>Don't ship a replacement before the original return is delivered.</strong> Unless seller pre-approves the policy. Otherwise you eat both units."
+    ],
+    remember: [
+      "<strong>'Respond in 48, not 7' rule.</strong> Treat every A-to-z deadline as 48 hours. Builds buffer for seller approval and evidence gathering.",
+      "<strong>Build a 'wins file' of past A-to-z responses</strong> that were granted in your favor. Copy the structure, swap the details.",
+      "<strong>Three-tier evidence:</strong> tracking, photos, communication trail. Every response should have at least 2 of 3 attached.",
+      "<strong>Calendar block 'A-to-z check' every morning.</strong> 5 minutes max. Catches new claims before the clock runs.",
+      "<strong>Track win/loss ratio monthly.</strong> If you're below 60% wins, your evidence is weak. Review the losing responses and tighten the template.",
+      "<strong>Print Amazon's A-to-z policy</strong> and re-read once a month. The rules update — knowing them cold makes responses sharper."
+    ],
+    mnemonic: "<strong>Memory hook:</strong> 'O-D-C-P' — Ordered, Delivered, Customer-claim, Proof. Every A-to-z response is four sentences in that order. Four pieces, never miss one.",
+    tip: "Most A-to-z claims are won simply by responding with tracking proof. The ones that are lost are usually the ones the seller didn't see in time.",
+    warn: "Never argue with the customer in an A-to-z response. Address Amazon directly: \"The order was shipped on X, delivered on Y, the customer received the item on Z.\" Emotional responses get sided against.",
+    practice: "Open any past A-to-z claim (won or lost) and rewrite the response. Compare to the original. Practice tightening the language to 4 sentences with one piece of evidence."
+  },
+
+  { id: "day7",  type: "day", week: 2, day: 7,
+    title: "Inventory Management & Reorder Points",
+    objective: "Keep the seller's products in stock so they never miss a sale, and never order so much that they run out of warehouse space or cash.",
+    goal: "Every active SKU has a current stock level, a reorder point, and a planned reorder date — and the seller never stocks out of a top product.",
+    description: "Inventory is the single biggest cost a seller has. Run out and you lose sales AND ranking (a stocked-out listing drops in search). Overstock and your cash is tied up. The VA's job: monitor stock levels weekly, calculate when to reorder based on sales speed, and flag SKUs heading toward zero. SKU stands for Stock Keeping Unit — it's the seller's internal code for each product variant (a red large t-shirt is a different SKU from a red medium t-shirt).",
+    mockHighlight: "Inventory",
+    clickpath: ["Inventory → Manage Inventory", "Sort by Available", "Restock Inventory report", "Calculate days of stock", "Flag low SKUs"],
+    walkthrough: [
+      { num: 1, title: "Manage Inventory",
+        rows: [{txt:"Inventory"},{txt:"→ Manage Inventory", hl:true},{txt:"→ Inventory Planning"},{txt:"→ Shipments"}],
+        bar: "Inventory dropdown",
+        hint: "Sort by Available, lowest first.",
+        caption: "Click Inventory → Manage Inventory. Sort by Available (low to high) to spotlight what's running out." },
+      { num: 2, title: "Restock report",
+        rows: [{txt:"Inventory Planning"},{txt:"→ Restock Inventory", hl:true},{txt:"→ Inventory Age"},{txt:"→ Stranded"}],
+        bar: "Inventory Planning",
+        hint: "Amazon's suggested quantities — a starting point, not gospel.",
+        caption: "Inventory Planning → Restock Inventory. Shows Amazon's recommended reorder. Verify before trusting." },
+      { num: 3, title: "Calculate days of stock",
+        rows: [{txt:"SKU: WB-32-RED"},{txt:"Available: 240"},{txt:"Daily sales: 8"},{txt:"Days of stock: 30", hl:true}],
+        bar: "Google Sheets calculation",
+        hint: "Days = Available ÷ daily sales (last 30d).",
+        caption: "Pull 30-day sales from Business Reports. Divide. Highlight any SKU under 30 days in red." },
+      { num: 4, title: "Flag to seller",
+        rows: [{txt:"SKU"},{txt:"Days remaining: 22", hl:true},{txt:"Lead time: 55 days"},{txt:"Suggested reorder: 1,500 units"}],
+        bar: "Email or Slack draft",
+        hint: "One-line subject: 'Low stock: WB-32-RED (22 days)'.",
+        caption: "Email or Slack the seller. Include SKU, days left, lead time, suggested reorder qty. They decide." },
+      { num: 5, title: "Stranded check",
+        rows: [{txt:"FBA Inventory"},{txt:"→ Stranded Inventory", hl:true},{txt:"→ Aged Inventory"},{txt:"→ Inbound"}],
+        bar: "Inventory → FBA Inventory",
+        hint: "Stranded = invisible to customers until fixed.",
+        caption: "Inventory → FBA Inventory → Stranded. Fix each one (price, listing suppressions). Stock reactivates." }
+    ],
+    steps: [
+      "<strong>Open Manage Inventory.</strong> Inventory → Manage Inventory. Sort by Available (lowest first) to see what's running low.",
+      "<strong>Open the Restock Inventory report.</strong> Inventory → Inventory Planning → Restock Inventory. Amazon shows its own recommended reorder quantities — useful starting point but always verify.",
+      "<strong>Calculate days of stock for each SKU.</strong> Days of stock = Current available units ÷ average daily sales. Pull last-30-day sales from Business Reports → Detail Page Sales and Traffic.",
+      "<strong>Set a reorder point per SKU.</strong> Reorder point = (lead time days × daily sales) + safety stock. Example: supplier takes 45 days + 10 days transit to FBA = 55 days lead time. Selling 10/day = need 550 units in pipeline. Reorder when stock hits 550.",
+      "<strong>Build a simple inventory tracker in Google Sheets.</strong> Columns: SKU, Product name, FBA stock, Warehouse stock, On-order, Daily sales avg, Days of stock, Reorder point, Next reorder date, Notes.",
+      "<strong>Update the tracker every Monday.</strong> Pull fresh numbers from Manage Inventory and Business Reports. Highlight any SKU under 30 days of stock in red.",
+      "<strong>Flag low-stock SKUs to the seller.</strong> Anything under 30 days of stock = email the seller with: SKU, current units, daily sales rate, days remaining, suggested reorder quantity. The seller decides whether to reorder.",
+      "<strong>Check for stranded inventory.</strong> Inventory → FBA Inventory → Stranded Inventory. Stranded means units are in Amazon's warehouse but the listing is broken (price missing, listing suppressed, etc.). Fix the listing and the inventory comes back online.",
+      "<strong>Check Aged Inventory.</strong> Inventory → Inventory Planning → Inventory Age. Units sitting in FBA longer than 365 days incur long-term storage fees. Recommend a sale or removal order for anything aging out.",
+      "<strong>Plan for peaks.</strong> Q4 (Oct–Dec), Prime Day (July), and Black Friday/Cyber Monday need 2–3x normal stock. Build the holiday plan by August at the latest."
+    ],
+    scenarios: [
+      { when: "Top SKU has 25 days of stock + 55-day lead time", do: "Already late. Flag seller URGENT. Recommend air-freight a small emergency shipment to avoid stockout." },
+      { when: "Sales velocity is rising 20% week-over-week", do: "Don't trust the 30-day average. Recalculate using last 14 days only. Reorder more aggressively." },
+      { when: "Stranded inventory shows price-mismatch error", do: "Check pricing rules in Pricing → Automate Pricing. Often a min/max price needs adjusting. Fix and re-list." },
+      { when: "Stranded shows 'listing suppressed' (image issue)", do: "Re-upload the main image with pure white background. Listing reactivates within 30 minutes." },
+      { when: "Aged Inventory shows 600 units of an old SKU at 380 days", do: "Recommend a removal order (return to seller's warehouse) OR a discount sale. Long-term storage fees hit at 365 days." },
+      { when: "Q4 (October) approaching with summer-level inventory", do: "Holiday plan should already be in motion by August. If not, ramp now. Q4 sells 2–3x normal volume." },
+      { when: "Supplier delays push lead time from 45 to 70 days", do: "Recalculate reorder point for every active SKU. Notify seller. Update tracker." }
+    ],
+    avoid: [
+      "<strong>Don't let a top SKU go to zero.</strong> Even 1 day of stockout drops organic rank by 20+ positions, takes weeks to recover.",
+      "<strong>Don't trust Amazon's restock suggestions blindly.</strong> They're often conservative and don't account for upcoming events (sales, ads, seasonality).",
+      "<strong>Don't ignore stranded inventory.</strong> Every day stranded = lost sales + storage fees.",
+      "<strong>Don't reorder using only 7-day sales data.</strong> Too noisy. Always use 30-day average minimum.",
+      "<strong>Don't forget safety stock.</strong> Lead time + 14 days buffer minimum. Suppliers slip, freight delays happen.",
+      "<strong>Don't skip the holiday plan.</strong> If Q4 prep starts in October, you're 2 months late. Plan by August."
+    ],
+    remember: [
+      "<strong>'Days of stock' is your one north-star number.</strong> Above 60 = healthy. 30–60 = plan reorder. Under 30 = flag urgent. Memorize the thresholds.",
+      "<strong>Reorder formula:</strong> (Lead time × daily sales) + safety stock. Tape it to your monitor. Plug numbers in every Monday.",
+      "<strong>Inventory tracker has 10 columns, every Monday.</strong> Build the muscle: open sheet, pull numbers, update, highlight, send. 25 minutes max.",
+      "<strong>Schedule Monday at 10am as 'Inventory Hour'</strong> on your calendar. Same time = same habit = nothing slips.",
+      "<strong>Print a 1-page 'inventory cheatsheet'</strong> with thresholds, formulas, and Q4 timeline. Glance at it before sending any reorder flag.",
+      "<strong>Build a low-stock alert in Google Sheets</strong> with conditional formatting (red if days < 30). Visual cues beat memory."
+    ],
+    mnemonic: "<strong>Memory hook:</strong> '60-30-0' — three numbers. 60 days = comfortable. 30 days = plan reorder. 0 days = disaster. Where does each SKU sit today?",
+    tip: "Amazon's recommended reorder quantity is conservative. Sellers who follow it blindly often stock out during seasonality. Always check sales trend (rising vs declining) before reordering.",
+    warn: "Don't let a top SKU go to zero. Even 1 day of stockout can drop a listing's organic rank by 20+ positions, taking weeks to recover. When in doubt, ship a small \"emergency\" replenishment.",
+    practice: "Build the inventory tracker spreadsheet from scratch using the seller's current top 10 SKUs. Calculate days of stock and reorder dates for each."
+  },
+
+  { id: "day8",  type: "day", week: 2, day: 8,
+    title: "Creating FBA Shipments",
+    objective: "Send the seller's products from their warehouse (or supplier) to Amazon's fulfillment centers so Amazon can ship them to customers.",
+    goal: "Create accurate FBA shipping plans with correct labels and quantities so inventory arrives quickly, gets received without errors, and goes live for sale immediately.",
+    description: "FBA stands for Fulfillment by Amazon. The seller ships boxes to Amazon's warehouses; Amazon stores the units and ships individual orders to customers. To do this, the seller (or their VA) creates a Shipping Plan in Seller Central, prints labels, and gives the boxes to a freight carrier. If labels are wrong or quantities don't match, Amazon may charge extra or refuse the shipment.",
+    mockHighlight: "Inventory",
+    clickpath: ["Inventory → Send to Amazon", "Ship-from address", "Add products", "Prep + case-pack", "Confirm + print labels"],
+    walkthrough: [
+      { num: 1, title: "Send to Amazon",
+        rows: [{txt:"Inventory"},{txt:"→ Send to Amazon", hl:true},{txt:"→ Shipments"},{txt:"→ Shipment Queue"}],
+        bar: "Inventory dropdown",
+        hint: "Replaces older Shipment Creation Workflow.",
+        caption: "Click Inventory → Send to Amazon. This launches the modern shipment-creation flow." },
+      { num: 2, title: "Ship-from address",
+        rows: [{txt:"Seller's warehouse"},{txt:"Supplier address"},{txt:"3PL warehouse", hl:true},{txt:"Add new address"}],
+        bar: "Ship from",
+        hint: "Save common addresses to skip retyping.",
+        caption: "Pick the origin. Save addresses you reuse so future shipments take 30 seconds less each time." },
+      { num: 3, title: "Add products",
+        rows: [{txt:"SKU search"},{txt:"+ Add SKUs"},{txt:"Units per case: 24"},{txt:"Cases: 5", hl:true}],
+        bar: "Products tab",
+        hint: "Save case-pack templates after first use.",
+        caption: "Click Add Products. Type SKU. Enter units per case and total cases. Total = units × cases." },
+      { num: 4, title: "Pick prep & labeling",
+        rows: [{txt:"No prep needed"},{txt:"Bubble wrap"},{txt:"Poly bag"},{txt:"Amazon prep (fee)", hl:true}],
+        bar: "Prep options",
+        hint: "Unsure? Pick Amazon Prep — costs more but no rejection risk.",
+        caption: "Pick prep type per SKU. Pick who labels FNSKUs (supplier, you, or Amazon)." },
+      { num: 5, title: "Print box labels",
+        rows: [{txt:"Confirm shipment"},{txt:"Print FBA box labels", hl:true},{txt:"Print product labels"},{txt:"Track shipment"}],
+        bar: "Shipment confirmation",
+        hint: "One label per box, on the side, not over a seam.",
+        caption: "Click Print box labels. Print one per box. Stick on the side. Then schedule pickup." }
+    ],
+    steps: [
+      "<strong>Go to Send to Amazon.</strong> Inventory → Send to Amazon (this replaced the older Shipment Creation Workflow).",
+      "<strong>Pick the source.</strong> The \"ship from\" address (seller's warehouse, supplier's warehouse, or 3PL — a third-party logistics company that handles prep). Save common addresses so you don't retype.",
+      "<strong>Add the products.</strong> Click Add Products. Search by SKU or paste a list. Enter the units per case and number of cases for each SKU. Example: 24 units per case × 5 cases = 120 units total.",
+      "<strong>Pick prep type.</strong> Standard prep, Bubble wrap, Poly bag, etc. The seller will tell you which products need what. If unsure, click \"Amazon prep\" and Amazon does it (extra fee).",
+      "<strong>Pick the case-pack template.</strong> If this product always ships 24/case, save the case-pack so you don't re-enter it next time.",
+      "<strong>Confirm shipment.</strong> Amazon assigns destination warehouses (you don't pick — Amazon optimizes). Sometimes it splits one shipment across 2–3 warehouses. That's normal.",
+      "<strong>Pick the carrier.</strong> Small parcels (under 50 lbs each, fewer than 200 units): UPS via Amazon's discounted rate. Larger: LTL (Less-than-Truckload, freight on pallets) via the seller's chosen freight broker.",
+      "<strong>Print FBA box labels.</strong> Click Print box labels (FBA15 ABC123XYZU000001 format). Stick one on each box, on the side, not over a seam. Print product labels (FNSKU stickers) if the supplier hasn't pre-labeled — these go on every individual unit.",
+      "<strong>Schedule pickup.</strong> If LTL: the freight broker schedules with Amazon's warehouse appointment system. If small parcel: just give the boxes to UPS.",
+      "<strong>Track the shipment.</strong> Inventory → Shipments. Each shipment shows: In transit → Delivered → Checked in → Receiving → Closed. \"Receiving\" can take 7–14 days during peak season. Don't panic if units aren't sellable yet."
+    ],
+    scenarios: [
+      { when: "Amazon splits your shipment across 3 warehouses", do: "Normal. Amazon optimizes by region. Print labels for each destination separately. Carrier handles the splits." },
+      { when: "Supplier already pre-labeled FNSKUs", do: "Don't re-label. In the prep step, choose 'Labels applied by supplier.' Saves money and time." },
+      { when: "Shipment shows 'In transit' for 14+ days", do: "Open the tracking number. If carrier delivered, contact Amazon: Help → Get help → 'My shipment isn't being received.' Open a case." },
+      { when: "Inventory checks in with 20 fewer units than shipped", do: "Wait 30 days. Amazon often finds 'missing' units. If still missing, file a reimbursement claim (Inventory → Inventory Reconciliation)." },
+      { when: "Box weighs 35 lbs but you entered 20 lbs", do: "Cancel and recreate the shipment with correct weight. Otherwise Amazon charges noncompliance fees or refuses delivery." },
+      { when: "Q4 peak season — receiving takes 14+ days", do: "Don't panic. Inform seller. Plan future Q4 shipments to arrive by early November." },
+      { when: "First time sending a hazmat or oversize product", do: "Don't ship until classification is approved. Amazon → Help → Add a hazmat product. Some items need MSDS forms." }
+    ],
+    avoid: [
+      "<strong>Don't send products without FNSKU labels</strong> unless SKU is set to manufacturer barcode. Mismatched labels = lost inventory.",
+      "<strong>Don't enter wrong box weights.</strong> Amazon may cancel the shipment or charge noncompliance fees.",
+      "<strong>Don't try to pick destination warehouses.</strong> Amazon assigns them. Fighting this is impossible.",
+      "<strong>Don't ship hazmat products without classification approval.</strong> Amazon will refuse and may suspend the SKU.",
+      "<strong>Don't put labels on box seams.</strong> Tape covers them, scanner can't read = receiving rejected.",
+      "<strong>Don't skip the shipment template save.</strong> Recreating the same case-pack 10 times wastes hours per month."
+    ],
+    remember: [
+      "<strong>'Weigh, Measure, Label' — 3 W-M-L checks</strong> before every shipment leaves. One mismatch = fees or rejection.",
+      "<strong>Save case-pack templates the moment you create them.</strong> Future-you will repeat this shipment 50 times.",
+      "<strong>Bookmark Send to Amazon AND Shipment Queue</strong> in browser folder labeled 'Shipping.' One-click access.",
+      "<strong>Take a photo of every prepared pallet</strong> before pickup. Resolves disputes if Amazon damages or loses units.",
+      "<strong>Keep a shipment log spreadsheet:</strong> date sent, carrier tracking #, units shipped, units received, discrepancy. Critical for reimbursement claims.",
+      "<strong>Set a 30-day calendar reminder</strong> after each shipment marks 'Closed' to check for missing-unit reimbursements."
+    ],
+    mnemonic: "<strong>Memory hook:</strong> 'Send Pretty Properly' — Source, Products, Prep — three Send to Amazon steps. Pick source, add products, pick prep type. Three clicks, never out of order.",
+    tip: "Always weigh and measure boxes before printing labels. If you enter \"20 lbs\" but the box is actually 35 lbs, Amazon may auto-cancel the shipment or charge a noncompliance fee.",
+    warn: "Never send products without FNSKU labels (Amazon's internal product barcode) unless the SKU is set to \"manufacturer barcode.\" Mismatched or missing labels = lost inventory that Amazon can't track back to the seller.",
+    practice: "Create a fake shipment with 3 SKUs of 100 units each. Walk through every screen without submitting. Note the spot where Amazon assigns warehouses — that's the most common confusion point."
+  },
+
+  { id: "day9",  type: "day", week: 2, day: 9,
+    title: "Account Health & Listing Suppressions",
+    objective: "Protect the seller's account from suspension by monitoring Amazon's performance metrics daily and fixing problems before they escalate.",
+    goal: "Account Health Rating stays above 200, no policy violations open longer than 24 hours, and every suppressed listing is restored within one business day.",
+    description: "Account Health is Amazon's scorecard. It shows policy violations, performance metrics, and rating. A low score → warnings → account suspension → the seller's business dies. As a VA, you check this page every single morning (yes, even Saturday). When something is wrong, you act fast or alert the seller. Listing suppression is a related issue: a single product gets blocked from search until you fix the problem.",
+    mockHighlight: "Performance",
+    clickpath: ["Performance → Account Health", "Read AHR", "Check 3 metrics", "Acknowledge violations", "Fix suppressions"],
+    walkthrough: [
+      { num: 1, title: "Account Health",
+        rows: [{txt:"Performance"},{txt:"→ Account Health", hl:true},{txt:"→ Feedback"},{txt:"→ A-to-z Claims"}],
+        bar: "Performance dropdown",
+        hint: "Bookmark this page. First click every morning.",
+        caption: "Performance → Account Health. The most-important page in Seller Central." },
+      { num: 2, title: "Check AHR",
+        rows: [{txt:"Healthy: 200+ (green)"},{txt:"At risk: 100–199 (yellow)"},{txt:"Critical: 0–99 (red)", hl:true}],
+        bar: "Top score banner",
+        hint: "Score range 0–1,000. Above 200 is healthy.",
+        caption: "Read the big number at the top. If it dropped overnight, scroll to find what changed." },
+      { num: 3, title: "3 metrics",
+        rows: [{txt:"Order Defect Rate < 1%"},{txt:"Cancellation Rate < 2.5%"},{txt:"Late Shipment Rate < 4%", hl:true}],
+        bar: "Performance metrics panel",
+        hint: "All three green = healthy account.",
+        caption: "Check each metric. Any in red or yellow = open the detail and find which orders caused it." },
+      { num: 4, title: "Acknowledge violations",
+        rows: [{txt:"Product Authenticity"},{txt:"Restricted Product"},{txt:"IP Complaint"},{txt:"Acknowledge", hl:true}],
+        bar: "Violations panel",
+        hint: "Acknowledge = read it. Doesn't admit fault.",
+        caption: "Open each violation. Click Acknowledge. Then draft a Plan of Action if required." },
+      { num: 5, title: "Fix suppressions",
+        rows: [{txt:"Manage Inventory"},{txt:"Filter: Suppressed", hl:true},{txt:"→ Edit"},{txt:"→ Save"}],
+        bar: "Inventory → Manage Inventory",
+        hint: "Reason shown for each: image, title, price.",
+        caption: "Filter by Suppressed. Open each. Fix the field flagged. Save. Listing returns in ~30 min." }
+    ],
+    steps: [
+      "<strong>Open Account Health daily.</strong> Performance → Account Health. Bookmark it. This is your first page every morning.",
+      "<strong>Check the Account Health Rating (AHR).</strong> Score range: 0–1,000. Above 200 is healthy. 100–199 is at risk. Below 100 risks suspension. If you see a sudden drop, find what changed in the violations list.",
+      "<strong>Review the 3 key metrics:</strong> Order Defect Rate (target: under 1%), Cancellation Rate (target: under 2.5%), Late Shipment Rate (target: under 4%, FBM only).",
+      "<strong>Open every Policy Violation card.</strong> Read the violation (Product Authenticity, Restricted Product, Intellectual Property, etc.), the affected ASIN, and Amazon's required action.",
+      "<strong>Acknowledge violations.</strong> Click \"Acknowledge\" on every notice — this doesn't admit fault, just confirms you read it. Skipping this can compound into more strikes.",
+      "<strong>Submit a Plan of Action (POA) when required.</strong> A POA has 3 parts: (1) Root cause — what specifically caused the issue, (2) Immediate corrective action — what you did to fix it now, (3) Long-term preventive action — what's changing so it won't happen again. Keep each section to 3–5 sentences. Send to the seller for approval before submitting.",
+      "<strong>Check Listing Suppressions.</strong> Inventory → Manage Inventory → filter by Status: Suppressed. Each suppressed listing shows the reason: missing image, low title quality, restricted keyword, price too high/low vs. competitive price, etc.",
+      "<strong>Fix the suppression cause.</strong> Click Edit → fix the field flagged → Save. Most listings come back online within 30 minutes after the fix.",
+      "<strong>Check for negative seller feedback.</strong> Performance → Feedback. Reply to every 1–3 star feedback within 24 hours: \"We're sorry — please reach out at [email] so we can make this right.\" If the feedback is actually a product review (not seller feedback), request removal: Amazon's policy allows it.",
+      "<strong>Weekly report to the seller.</strong> Friday: AHR score, metric values, # of violations opened/closed this week, # of listings suppressed/restored. One-page only."
+    ],
+    scenarios: [
+      { when: "AHR drops 50+ points overnight", do: "Open the violations panel immediately. Find what's new. Alert the seller — this can escalate to suspension in 48 hours if ignored." },
+      { when: "Order Defect Rate creeps to 0.9% (close to 1%)", do: "Don't wait for the 1% limit. Review every recent negative feedback. Address proactively to get removals." },
+      { when: "Product Authenticity violation arrives", do: "Don't panic-submit a POA. Take 2 hours. Gather invoices from authorized distributor. Draft carefully. Get seller's approval. THEN submit." },
+      { when: "Restricted Product violation (one ASIN)", do: "Delete that ASIN immediately if it's banned. POA explains root cause (researched poorly) + prevention (vetting checklist)." },
+      { when: "Listing suppressed for 'missing main image'", do: "Re-upload main image with pure white background. Listing reactivates in ~30 minutes. Confirm before closing." },
+      { when: "Negative feedback is about product, not seller", do: "Performance → Feedback → click feedback → Request Removal. Cite 'feedback is entirely a product review.' 70% removal rate." },
+      { when: "Account gets suspended", do: "Step 1: Don't panic. Step 2: Don't submit immediate POA. Step 3: Get seller approval on every line. Quality beats speed every time." },
+      { when: "All metrics green, no violations — Saturday morning", do: "Still check. 60 seconds. Saturday is when violations sneak through unnoticed." }
+    ],
+    avoid: [
+      "<strong>Don't skip Account Health on weekends.</strong> Violations don't take days off. 60 seconds, every day.",
+      "<strong>Don't rush a Plan of Action.</strong> A rushed, vague POA is the #1 reason reinstatement gets denied.",
+      "<strong>Don't admit fault in a POA.</strong> Explain root cause factually. 'We discovered our supplier provided non-authentic units' — not 'we sold fakes.'",
+      "<strong>Don't ignore yellow metrics.</strong> 0.9% ODR isn't safe — it's the warning before red. Act before it crosses.",
+      "<strong>Don't argue feedback that's truly about the seller</strong> (slow shipping, rude reply). Only remove product-related feedback.",
+      "<strong>Don't acknowledge a violation without reading it.</strong> Clicking blindly = signing off on issues you don't understand."
+    ],
+    remember: [
+      "<strong>Account Health is the FIRST page, every day, weekends included.</strong> No exceptions. Build the habit in week 1 or never.",
+      "<strong>'200/1/2.5/4' — four numbers, four metrics.</strong> AHR > 200, ODR < 1%, Cancel < 2.5%, Late Ship < 4%. Memorize and check.",
+      "<strong>POA template lives in a Google Doc:</strong> Root Cause / Immediate Action / Prevention. Fill in, never improvise.",
+      "<strong>Calendar block 'AHR check' every morning</strong> at 8:55am. Five-minute commitment, daily.",
+      "<strong>Keep a violations log.</strong> Date, type, ASIN, response, outcome. After 6 months, patterns emerge — the seller can fix root causes.",
+      "<strong>Re-read Amazon's POA guidelines</strong> on the Seller Forums monthly. Wording standards evolve."
+    ],
+    mnemonic: "<strong>Memory hook:</strong> 'A-H-O-C-L' = Account Health, Order Defect, Cancellation, Late Shipment. Five letters, four metrics + the page name. Run the chant daily.",
+    tip: "Negative seller feedback that's really about the product (\"the lid leaked\") is removable by Amazon. Click the feedback → Request Removal → cite \"Comments are entirely product reviews.\" 70% of these get removed.",
+    warn: "If the account gets suspended, do not panic-submit a POA. Take 2 hours to draft it carefully with the seller. A rushed, vague POA is the #1 reason reinstatement gets denied. Quality > speed.",
+    practice: "Write a draft Plan of Action for a hypothetical \"Product Authenticity\" violation. Get it reviewed by an experienced Amazon consultant if possible — POA writing is a skill that takes practice."
+  },
+
+  { id: "day10", type: "day", week: 2, day: 10,
+    title: "PPC, A+ Content, Reviews & Reports",
+    objective: "Run the seller's Amazon ads, build rich brand pages, request reviews, and read the reports that tell you what's working.",
+    goal: "Keep advertising ACoS under target, ship at least one new A+ Content page per month, send Request a Review on every eligible order, and deliver a weekly performance summary the seller can act on.",
+    description: "These four tasks round out the VA's job. PPC stands for Pay-Per-Click — Amazon's advertising system (Sponsored Products, Sponsored Brands, Sponsored Display). A+ Content is enhanced product description with images and modules — only available to Brand Registered sellers. Review requests are a polite \"please review your order\" message Amazon sends for you. Business Reports are the dashboards that tell you what sold, who saw your pages, and what worked.",
+    mockHighlight: "Advertising",
+    clickpath: ["Advertising → Campaign Manager", "Review last 14d", "Add negatives", "Request reviews", "Business Reports → weekly recap"],
+    walkthrough: [
+      { num: 1, title: "Campaign Manager",
+        rows: [{txt:"Advertising"},{txt:"→ Campaign Manager", hl:true},{txt:"→ A+ Content"},{txt:"→ Posts"}],
+        bar: "Advertising dropdown",
+        hint: "Sponsored Products lives here.",
+        caption: "Click Advertising → Campaign Manager. See all live campaigns and their performance." },
+      { num: 2, title: "Review last 14d",
+        rows: [{txt:"Date range: Last 14 days"},{txt:"Sort: Spend (high to low)"},{txt:"Filter: Active"},{txt:"Pause underperformers", hl:true}],
+        bar: "Campaign Manager dashboard",
+        hint: "Pause anything spending $5+ with zero sales.",
+        caption: "Set date range to 14 days. Sort by spend. Open each high-spend campaign. Pause duds." },
+      { num: 3, title: "Add negatives",
+        rows: [{txt:"Reports"},{txt:"→ Sponsored Products"},{txt:"→ Search Term Report", hl:true},{txt:"→ Export"}],
+        bar: "Reports dropdown",
+        hint: "Search terms with spend + zero sales = negatives.",
+        caption: "Pull Search Term Report. Find duds. Add them to the campaign's Negative Keywords list." },
+      { num: 4, title: "Request reviews",
+        rows: [{txt:"Manage Orders"},{txt:"→ Click order"},{txt:"→ Request a Review", hl:true},{txt:"→ Confirm"}],
+        bar: "Order detail page",
+        hint: "One request per order, between 5–30 days post-delivery.",
+        caption: "Orders → Manage Orders. Click each order. Top-right: Request a Review button. One click, one request." },
+      { num: 5, title: "Weekly recap",
+        rows: [{txt:"Reports"},{txt:"→ Business Reports"},{txt:"→ Detail Page Sales/Traffic", hl:true},{txt:"→ Export"}],
+        bar: "Reports → Business Reports",
+        hint: "Compare week-over-week, not month-over-month.",
+        caption: "Pull last 7 days. Export. Build the 1-page Friday summary with wins, issues, recommendations." }
+    ],
+    steps: [
+      "<strong>Open Campaign Manager.</strong> Advertising → Campaign Manager. This is where Sponsored Products lives.",
+      "<strong>Understand the metrics.</strong> Impressions (how many times the ad showed), Clicks (how many clicked), CTR (Click-Through Rate = clicks ÷ impressions, target: 0.4%+), Spend (money used), Sales (revenue from ad clicks), ACoS (Advertising Cost of Sale = spend ÷ sales, target depends on seller — usually under 30%).",
+      "<strong>Run weekly campaign review.</strong> Open every active campaign. Look at last 14 days. Pause keywords/ASINs with high spend and zero sales. Lower bids on keywords with ACoS above target. Raise bids on keywords with ACoS well below target (room to scale).",
+      "<strong>Add negative keywords.</strong> Reports → Sponsored Products → Search Term Report. Sort by spend, no sales. Add the dud search terms to that campaign's Negative Keywords list. This stops Amazon showing the ad for those searches.",
+      "<strong>Launch a new auto campaign for new products.</strong> Campaign Manager → Create campaign → Sponsored Products → Auto-targeting. Set daily budget the seller approves. Run for 14 days to gather data, then build a manual campaign using the winning search terms.",
+      "<strong>A+ Content: open the manager.</strong> Advertising → A+ Content Manager. Click Start creating A+ Content. Pick the ASIN. Choose 5–7 modules: hero image, feature comparison, image+text, FAQ, etc. Submit. Amazon reviews in 1–7 days.",
+      "<strong>Request reviews on every eligible order.</strong> Orders → Manage Orders → click an order → \"Request a Review\" button (upper right). Amazon sends a polite review request. Eligible window: 5–30 days after delivery. You can do this manually or use an approved automation tool (FeedbackWhiz, Helium 10 Follow-Up).",
+      "<strong>Pull weekly Business Reports.</strong> Reports → Business Reports → Detail Page Sales and Traffic by Child Item. Export last 7 days. Columns to watch: Sessions (unique visits), Page Views, Buy Box %, Units Ordered, Unit Session Percentage (conversion rate).",
+      "<strong>Find the story in the numbers.</strong> Drops in sessions = traffic problem (PPC, SEO, listing visibility). Drops in conversion = listing problem (price, images, reviews). Drops in Buy Box % = pricing or competitor issue. Always identify which one is the cause before recommending fixes.",
+      "<strong>Deliver the weekly report.</strong> One-page Friday summary: total revenue, units sold, ad spend, ACoS, TACoS (Total ACoS = ad spend ÷ total revenue — measures ad efficiency vs. whole business), top 3 wins, top 3 issues, 3 recommendations for next week."
+    ],
+    scenarios: [
+      { when: "ACoS is 80% on a top campaign", do: "Don't pause yet. Open the search term report. Add the worst non-converting terms as negatives. Lower bids on borderline terms. Re-check in 7 days." },
+      { when: "Sessions dropped but conversion is the same", do: "Traffic problem. Likely ad spend cut or competitor took search rank. Audit PPC and check organic keyword rank." },
+      { when: "Conversion dropped but sessions same", do: "Listing problem. Audit main image first, then bullets, then price vs. competitors." },
+      { when: "Buy Box % dropped below 90%", do: "Pricing or competitor issue. Check Pricing → Manage Pricing. Look for new sellers offering lower prices on the same ASIN." },
+      { when: "A+ Content takes 7+ days to approve", do: "Normal during peak season. Check the rejection reason — often a competitor brand mentioned by mistake." },
+      { when: "Auto campaign hits target ACoS at day 14", do: "Time to graduate to manual. Pull search terms that converted. Build a manual campaign targeting those specifically." },
+      { when: "Seller asks 'why is TACoS rising even with stable ad spend?'", do: "Means organic sales are declining. Investigate organic ranking — likely a listing change tanked SEO." },
+      { when: "Request a Review button missing on an order", do: "Outside the 5–30 day window. Or you already clicked once. Amazon limits to one click per order, period." }
+    ],
+    avoid: [
+      "<strong>Don't change ad bids daily.</strong> Wait 7–14 days for data to settle. Daily fiddling = noise, not optimization.",
+      "<strong>Don't click 'Request a Review' twice on the same order.</strong> Amazon throttles repeats and may revoke the feature.",
+      "<strong>Don't pause campaigns aggressively at week 1.</strong> Auto campaigns need 14 days to collect data. Patience > panic.",
+      "<strong>Don't ignore TACoS.</strong> ACoS alone misses the picture. TACoS shows ad efficiency vs. total business health.",
+      "<strong>Don't message customers asking for 5-star reviews.</strong> TOS violation = account suspension. Only Amazon's Request a Review button is safe.",
+      "<strong>Don't deliver a weekly report without 3 recommendations.</strong> Numbers without next steps is just data. Sellers need action items."
+    ],
+    remember: [
+      "<strong>'CTR-ACoS-TACoS' = three numbers you watch daily.</strong> 0.4%+ CTR, sub-30% ACoS, falling TACoS = healthy.",
+      "<strong>Diagnose with two questions:</strong> Sessions dropped? = traffic problem. Conversion dropped? = listing problem. Two questions, full diagnosis.",
+      "<strong>Auto campaign for 14 days, then graduate to manual.</strong> Memorize this rhythm. Cycle. New product = repeat.",
+      "<strong>Friday recap template lives in one Google Doc.</strong> Same 6 sections every week: revenue / units / spend / ACoS / wins / next steps.",
+      "<strong>Schedule 'Friday Wrap' 3pm</strong> every week. Same time = same deliverable = sellers come to expect it.",
+      "<strong>Build a swipe file of 5 great A+ Content pages.</strong> When the seller approves a new ASIN, copy the structure of the best swipe — not the words."
+    ],
+    mnemonic: "<strong>Memory hook:</strong> 'Pay-A+R-Report' — PPC, A+ Content, Reviews, Reports. Four tasks, one rhythm. Run them weekly in that order and nothing slips.",
+    tip: "TACoS (Total ACoS) is the metric mature sellers care about most. Falling TACoS = ads are working AND organic sales are growing. Rising TACoS with flat revenue = brand is over-reliant on ads.",
+    warn: "Never click \"Request a Review\" more than once per order — Amazon throttles repeated requests and may revoke the feature. One request, one order, period.",
+    practice: "Pull last week's Business Report and Search Term Report. Write a 1-page recap with 3 wins, 3 issues, 3 recommendations. Present it to the seller and refine the format with their feedback."
+  },
+
+  { id: "universal-avoid", type: "universal-avoid", title: "Golden Rules: Always Avoid" },
+  { id: "learning-tips",   type: "learning-tips",   title: "Always Remember: Learning Tips" },
+  { id: "glossary",        type: "glossary",        title: "Amazon Glossary (Plain English)" },
+  { id: "checklist",       type: "checklist",       title: "Daily VA Checklist (Printable)" },
+  { id: "memory",          type: "memory",          title: "Memory & Retention Master Guide" }
+];
+
+/* ---------- Helpers ---------- */
+function isDone(id) { return !!state.completed[id]; }
+function totalDone() { return Object.values(state.completed).filter(Boolean).length; }
+function totalModules() { return modules.filter(m => m.type === "day").length; }
+
+function saveProgress() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.completed)); } catch (e) {}
+  renderProgress();
+  renderNav();
+}
+
+function renderProgress() {
+  const total = totalModules();
+  const done = totalDone();
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  document.getElementById("progressPct").textContent = pct + "%";
+  document.getElementById("progressFill").style.width = pct + "%";
+}
+
+/* ---------- Mobile menu ---------- */
+function openSidebar() {
+  document.getElementById("sidebar").classList.add("open");
+  document.getElementById("overlay").classList.add("open");
+}
+function closeSidebar() {
+  document.getElementById("sidebar").classList.remove("open");
+  document.getElementById("overlay").classList.remove("open");
+}
+
+/* ---------- Nav ---------- */
+function renderNav() {
+  const nav = document.getElementById("nav");
+  let html = "";
+  let currentSection = "";
+  modules.forEach(m => {
+    if (m.type === "overview" || m.type === "foundation") {
+      if (currentSection !== "start") {
+        html += '<div class="week-label">Start Here</div>';
+        currentSection = "start";
+      }
+      html += `<button class="nav-item ${state.active===m.id?'active':''}" data-goto="${m.id}" type="button">
+        <span class="day-num"><span>${m.type==='overview'?'i':'F'}</span></span>
+        <span>${m.title}</span>
+      </button>`;
+    } else if (m.type === "day") {
+      const weekKey = "w" + m.week;
+      if (currentSection !== weekKey) {
+        html += `<div class="week-label">Week ${m.week}</div>`;
+        currentSection = weekKey;
+      }
+      html += `<button class="nav-item ${state.active===m.id?'active':''} ${isDone(m.id)?'done':''}" data-goto="${m.id}" type="button">
+        <span class="day-num">${m.day}</span>
+        <span>${m.title}</span>
+        <span class="check">${isDone(m.id)?'&#10003;':''}</span>
+      </button>`;
+    } else if (m.type === "universal-avoid" || m.type === "learning-tips" ||
+               m.type === "glossary" || m.type === "checklist" || m.type === "memory") {
+      if (currentSection !== "ref") {
+        html += '<div class="week-label">Reference</div>';
+        currentSection = "ref";
+      }
+      let icon = "R";
+      if (m.type === "glossary") icon = "G";
+      else if (m.type === "checklist") icon = "C";
+      else if (m.type === "memory") icon = "M";
+      else if (m.type === "universal-avoid") icon = "✕";
+      else if (m.type === "learning-tips") icon = "✓";
+      html += `<button class="nav-item ${state.active===m.id?'active':''}" data-goto="${m.id}" type="button">
+        <span class="day-num"><span>${icon}</span></span>
+        <span>${m.title}</span>
+      </button>`;
+    }
+  });
+  nav.innerHTML = html;
+}
+
+/* ---------- Mock UI ---------- */
+function renderMockUI(activeItem) {
+  const items = [
+    { name: "Catalog", icon: "C" },
+    { name: "Inventory", icon: "I" },
+    { name: "Pricing", icon: "$" },
+    { name: "Orders", icon: "O" },
+    { name: "Advertising", icon: "A" },
+    { name: "Stores", icon: "S" },
+    { name: "Growth", icon: "G" },
+    { name: "Reports", icon: "R" },
+    { name: "Performance", icon: "P" },
+    { name: "Messages", icon: "M" },
+    { name: "Home", icon: "H" }
+  ];
+  let sidebar = '<div class="mock-sidebar-header">Seller Central</div>';
+  items.forEach(it => {
+    const active = it.name === activeItem;
+    sidebar += `<div class="mock-sidebar-item ${active?'active':''}">
+      <span class="mock-sidebar-icon"></span>${it.name}
+    </div>`;
+  });
+  return `
+    <div class="mock">
+      <div class="mock-browser">
+        <div class="mock-dots"><span></span><span></span><span></span></div>
+        <div class="mock-url">sellercentral.amazon.com/${activeItem.toLowerCase()}</div>
+      </div>
+      <div class="mock-body">
+        <div class="mock-sidebar">${sidebar}</div>
+        <div class="mock-main">
+          <div class="mock-card">
+            <div class="mock-card-title">Look for "${activeItem}" in the left navigation</div>
+            <div>Click the highlighted item to open the related task screen.</div>
+            <div style="margin-top:8px">
+              <span class="mock-pill">Section active</span>
+              <span class="mock-pill blue">2026 layout</span>
+            </div>
+          </div>
+          <div class="mock-card">
+            <div class="mock-card-title">Top-right toolbar</div>
+            <div>Messages icon, marketplace flag, account settings, and Help live up here on every page.</div>
+            <div class="mock-btn">Quick action</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/* ---------- Render helpers ---------- */
+function renderClickPath(steps) {
+  if (!steps || !steps.length) return "";
+  let html = '<div class="clickpath">';
+  steps.forEach((s, i) => {
+    html += `<span class="clickpath-step">${s}</span>`;
+    if (i < steps.length - 1) html += '<span class="clickpath-sep">›</span>';
+  });
+  html += '</div>';
+  return html;
+}
+
+function renderWalkthrough(steps) {
+  if (!steps || !steps.length) return "";
+  let html = '<div class="flow-scroll-hint">← Scroll horizontally to see all steps →</div>';
+  html += '<div class="flow">';
+  steps.forEach(s => {
+    let rowsHtml = "";
+    s.rows.forEach(r => {
+      rowsHtml += `<div class="flow-screen-row ${r.hl?'highlight':''}">${r.txt}</div>`;
+    });
+    html += `
+      <div class="flow-step">
+        <div style="display:flex; align-items:center; gap:8px">
+          <span class="flow-num">${s.num}</span>
+          <span class="flow-title">${s.title}</span>
+        </div>
+        <div class="flow-screen">
+          <div class="flow-bar">${s.bar}</div>
+          ${rowsHtml}
+        </div>
+        <div class="flow-caption">${s.caption}</div>
+        <div class="flow-hint">💡 ${s.hint}</div>
+      </div>
+    `;
+  });
+  html += '</div>';
+  return html;
+}
+
+function renderScenarios(scenarios) {
+  if (!scenarios || !scenarios.length) return "";
+  let html = `
+    <div class="scenarios-box">
+      <div class="scenarios-head">
+        <div>When this happens</div>
+        <div>What to do</div>
+      </div>
+  `;
+  scenarios.forEach(s => {
+    html += `<div class="scenarios-row"><div>${s.when}</div><div>${s.do}</div></div>`;
+  });
+  html += '</div>';
+  return html;
+}
+
+function renderAvoid(items) {
+  if (!items || !items.length) return "";
+  let html = `<div class="avoid-box">
+    <div class="avoid-title">⚠ Things to avoid — these break trust, accounts, or paychecks</div>
+    <ul class="avoid-list">`;
+  items.forEach(it => { html += `<li>${it}</li>`; });
+  html += '</ul></div>';
+  return html;
+}
+
+function renderRemember(items, mnemonic) {
+  if (!items || !items.length) return "";
+  let html = `<div class="remember-box">
+    <div class="remember-title">🧠 How to remember this forever</div>
+    <ul class="remember-list">`;
+  items.forEach(it => { html += `<li>${it}</li>`; });
+  html += '</ul>';
+  if (mnemonic) html += `<div class="mnemonic">${mnemonic}</div>`;
+  html += '</div>';
+  return html;
+}
+
+/* ---------- Render: Overview ---------- */
+function renderOverview() {
+  let cards = "";
+  modules.filter(m => m.type === "day").forEach(m => {
+    cards += `<div class="card" data-goto="${m.id}">
+      <div class="card-num">Week ${m.week} · Day ${m.day}</div>
+      <div class="card-title">${m.title}</div>
+      <div class="card-desc">${m.objective}</div>
+    </div>`;
+  });
+
+  return `
+    <div class="module-head">
+      <div class="crumb">Start here</div>
+      <h1>Amazon Seller Central VA Training</h1>
+      <p>A practical, day-by-day SOP guide for virtual assistants supporting Amazon sellers. Designed to take you from zero experience to a confident, account-ready VA in 1–2 weeks.</p>
+      <div class="meta-row">
+        <span class="badge">10 daily modules</span>
+        <span class="badge green">Hands-on practice</span>
+        <span class="badge orange">Mobile-friendly</span>
+        <span class="badge">Memory tactics included</span>
+      </div>
+    </div>
+
+    <h2>How this course works</h2>
+    <p>Each module covers one part of an Amazon VA's daily work. Read it, follow the click-by-click walkthrough, study the common scenarios, learn what to avoid, and use the memory tactics to make it stick. Tap "Mark complete" when done. Progress saves in your browser.</p>
+
+    <p>Every day module includes 6 sections: <strong>What it means</strong>, <strong>Click-by-click walkthrough</strong> (visual mini-screens), <strong>Where it lives</strong> (mock Seller Central UI), <strong>Full step-by-step</strong>, <strong>Common scenarios</strong> (if/then situations), <strong>Things to avoid</strong>, and <strong>How to remember it forever</strong>.</p>
+
+    <h2>What you'll learn</h2>
+    <div class="card-grid">${cards}</div>
+
+    <h2>Reference materials</h2>
+    <p>Five reference pages live in the left sidebar under "Reference":</p>
+    <ul>
+      <li><strong>Golden Rules: Always Avoid</strong> — the universal "never do this" list. 48 rules that protect the account, the money, and your job.</li>
+      <li><strong>Always Remember: Learning Tips</strong> — 10 proven tactics to lock in everything from this course. Daily rituals + cheat sheets.</li>
+      <li><strong>Glossary</strong> — every Amazon acronym and term explained in plain English.</li>
+      <li><strong>Daily VA Checklist</strong> — printable checklist of every task to run each morning, midday, and end of day.</li>
+      <li><strong>Memory & Retention Master Guide</strong> — deeper-dive techniques and the science behind retention.</li>
+    </ul>
+
+    <div class="callout tip"><strong>Before you start</strong>
+      Have these ready: your laptop or phone, login access from the seller (or invited User permissions), a notebook for questions, and 30–60 minutes per module.
+    </div>
+
+    <div class="callout objective"><strong>Mobile users</strong>
+      Tap the &#9776; menu icon in the top-left corner to open the lesson list. Walkthroughs scroll horizontally — swipe to see all steps.
+    </div>
+  `;
+}
+
+/* ---------- Render: Foundation ---------- */
+function renderFoundation() {
+  return `
+    <div class="module-head">
+      <div class="crumb">Foundation</div>
+      <h1>What every Amazon VA must know</h1>
+      <p>Before touching a real seller's account, you need a working mental map of Amazon's seller world. This page explains how broad and how deep that knowledge needs to be.</p>
+    </div>
+
+    <h2>Essential vs. nice-to-have</h2>
+    <div class="foundation-grid">
+      <div class="foundation-box essential">
+        <h4>Essential — learn these first</h4>
+        <ul>
+          <li>The 9 top-level menus of Seller Central and where each lives</li>
+          <li>The difference between an ASIN and a SKU</li>
+          <li>Difference between FBA and FBM (covered below)</li>
+          <li>Where to find Account Health and what its metrics mean</li>
+          <li>How to read Manage Orders and Manage Inventory</li>
+          <li>How to reply to a buyer message</li>
+          <li>How to find the seller's User Permissions invite link</li>
+          <li>How to use a password manager safely</li>
+        </ul>
+      </div>
+      <div class="foundation-box nice">
+        <h4>Nice to have — learn over time</h4>
+        <ul>
+          <li>Amazon Brand Registry (only for branded sellers)</li>
+          <li>Helium 10 / Jungle Scout advanced features</li>
+          <li>Manual PPC bid optimization strategies</li>
+          <li>A+ Content design and copywriting</li>
+          <li>Building Brand Stores and Posts</li>
+          <li>International marketplaces (EU, JP, AU)</li>
+          <li>Vendor Central (different system — see below)</li>
+          <li>Amazon FBA Liquidation programs</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2>Seller Central vs. Vendor Central</h2>
+    <p>These are two completely different systems. Most VAs will only ever touch Seller Central. Know the difference so you don't get confused when a seller mentions Vendor.</p>
+    <div class="compare-grid">
+      <div class="compare-box">
+        <h4>Seller Central (you'll use this)</h4>
+        <ul>
+          <li>The seller sells <em>directly</em> to Amazon shoppers</li>
+          <li>Seller sets their own prices and controls their listings</li>
+          <li>3rd party logo on listings: "Sold by [Seller Name]"</li>
+          <li>Account at <code>sellercentral.amazon.com</code></li>
+          <li>Anyone can sign up</li>
+          <li>Seller chooses FBA or FBM fulfillment</li>
+        </ul>
+      </div>
+      <div class="compare-box">
+        <h4>Vendor Central (rarely)</h4>
+        <ul>
+          <li>The seller sells <em>to Amazon as a supplier</em>; Amazon resells</li>
+          <li>Amazon controls retail prices</li>
+          <li>Listings show "Ships from and sold by Amazon.com"</li>
+          <li>Account at <code>vendorcentral.amazon.com</code></li>
+          <li>Invite-only by Amazon</li>
+          <li>Always Amazon-fulfilled (1P, first-party)</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2>FBA vs. FBM — the biggest daily distinction</h2>
+    <p>FBA stands for <strong>Fulfillment by Amazon</strong>. FBM stands for <strong>Fulfillment by Merchant</strong> (also called MFN — Merchant Fulfilled Network). Almost every workflow you'll do branches on this distinction.</p>
+    <div class="compare-grid">
+      <div class="compare-box">
+        <h4>FBA — Amazon ships it</h4>
+        <ul>
+          <li>Seller ships boxes to Amazon's warehouses</li>
+          <li>Amazon stores units and ships orders to customers</li>
+          <li>Amazon handles customer service and returns</li>
+          <li>Products are Prime-eligible (2-day shipping)</li>
+          <li>Seller pays storage fees + fulfillment fees per unit</li>
+          <li>VA tasks: shipments, inventory planning, reimbursements</li>
+        </ul>
+      </div>
+      <div class="compare-box">
+        <h4>FBM — seller ships it</h4>
+        <ul>
+          <li>Seller (or their 3PL) ships every order directly to the customer</li>
+          <li>Seller handles customer service and returns</li>
+          <li>Listings are Prime-eligible only if enrolled in Seller Fulfilled Prime</li>
+          <li>Seller pays nothing to Amazon except referral fee per sale</li>
+          <li>VA tasks: order processing, return labels, carrier claims</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2>What a seller VA actually touches each day</h2>
+    <p>In a typical day, 80% of your time is spent on just 5 screens:</p>
+    <ol>
+      <li><strong>Account Health</strong> — check first thing for any new violations</li>
+      <li><strong>Buyer Messages</strong> — reply to all new customer messages</li>
+      <li><strong>Manage Orders</strong> — review yesterday's sales, ship any FBM orders</li>
+      <li><strong>Manage Inventory</strong> — note any low-stock SKUs</li>
+      <li><strong>Campaign Manager</strong> — quick scan of ad spend and ACoS</li>
+    </ol>
+    <p>The other 20% rotates through listings, reports, A+ Content, FBA shipments, and A-to-z claims. You don't need to touch every screen every day — you need to know where everything is when you need it.</p>
+
+    <div class="callout objective"><strong>The mindset</strong>
+      You are not the decision-maker. You are the seller's eyes, hands, and inbox on Amazon. Your job is to surface the facts, follow the seller's pre-approved playbook for routine tasks, and flag the unusual ones for the seller to decide.
+    </div>
+
+    <h2>Before you start Day 1</h2>
+    <ul>
+      <li>Ask the seller to add you as a <em>User</em> in Settings → User Permissions (not give you their main login).</li>
+      <li>Ask which marketplaces they sell in (US, CA, UK, etc.).</li>
+      <li>Ask if they're Brand Registered, FBA, FBM, or both.</li>
+      <li>Ask for their reply-template Google Doc (or build it on Day 5).</li>
+      <li>Ask which research tools they pay for (Helium 10, Jungle Scout, Keepa, none).</li>
+      <li>Set up a shared Google Drive folder for trackers, reports, and SOPs.</li>
+    </ul>
+  `;
+}
+
+/* ---------- Render: Day module ---------- */
+function renderDayModule(m) {
+  let stepsHtml = "";
+  m.steps.forEach(s => { stepsHtml += `<li>${s}</li>`; });
+
+  return `
+    <div class="module-head">
+      <div class="crumb">Week ${m.week} · Day ${m.day}</div>
+      <h1>${m.title}</h1>
+      <div class="meta-row">
+        <span class="badge">Day ${m.day}</span>
+        <span class="badge green">~45 min</span>
+        ${isDone(m.id) ? '<span class="badge green">&#10003; Complete</span>' : ''}
+      </div>
+    </div>
+
+    <div class="callout objective"><strong>Objective</strong>${m.objective}</div>
+    <div class="callout goal"><strong>Goal</strong>${m.goal}</div>
+
+    <div class="section-title"><span class="section-icon" style="background:var(--info-bg)">📖</span>What this means</div>
+    <p>${m.description}</p>
+
+    <div class="section-title"><span class="section-icon" style="background:var(--info-bg)">📍</span>Quick click path</div>
+    ${renderClickPath(m.clickpath)}
+
+    <div class="section-title"><span class="section-icon" style="background:var(--tip-bg)">👆</span>Click-by-click walkthrough</div>
+    ${renderWalkthrough(m.walkthrough)}
+
+    <div class="section-title"><span class="section-icon" style="background:#f0f2f5">🖥️</span>Where this lives in Seller Central</div>
+    ${renderMockUI(m.mockHighlight)}
+
+    <div class="section-title"><span class="section-icon" style="background:var(--success-bg)">📋</span>Full step-by-step</div>
+    <ol class="steps">${stepsHtml}</ol>
+
+    <div class="section-title"><span class="section-icon" style="background:var(--info-bg)">🎯</span>Common scenarios (if this, then do that)</div>
+    ${renderScenarios(m.scenarios)}
+
+    <div class="section-title"><span class="section-icon" style="background:var(--avoid-bg)">⚠️</span>Things to avoid</div>
+    ${renderAvoid(m.avoid)}
+
+    <div class="section-title"><span class="section-icon" style="background:var(--remember-bg)">🧠</span>How to remember this forever</div>
+    ${renderRemember(m.remember, m.mnemonic)}
+
+    <div class="callout tip"><strong>Pro tip</strong>${m.tip}</div>
+    <div class="callout practice"><strong>Practice exercise</strong>${m.practice}</div>
+
+    <button class="complete-btn ${isDone(m.id)?'done':''}" data-toggle="${m.id}" type="button">
+      ${isDone(m.id) ? '&#10003; Completed — click to undo' : 'Mark this module complete'}
+    </button>
+  `;
+}
+
+/* ---------- Render: Glossary ---------- */
+function renderGlossary() {
+  const terms = [
+    ["ACoS", "Advertising Cost of Sale. Ad spend divided by ad sales, shown as a %. Target is usually under 30%, but it depends on profit margin."],
+    ["A+ Content", "Enhanced product description with images, comparison charts, and modules. Only available to Brand Registered sellers. Replaces the basic text description."],
+    ["A-to-z Claim", "Customer-filed complaint that the seller didn't deliver or fix an issue. Amazon investigates and may refund the customer. Sellers have 7 days to respond."],
+    ["AHR", "Account Health Rating. Amazon's overall score for a seller account (range 0–1000). Above 200 is healthy. Below 100 risks suspension."],
+    ["ASIN", "Amazon Standard Identification Number. A 10-character code that identifies a product on Amazon (e.g., B08XYZ1234). One ASIN = one product page."],
+    ["BSR", "Best Seller Rank. Each product has a rank within its category (#1 = top seller). Lower number = better. Updates hourly."],
+    ["Brand Registry", "Free Amazon program for trademark owners. Unlocks A+ Content, Brand Stores, Sponsored Brands ads, and brand protection tools."],
+    ["Buy Box", "The featured offer on a product page. When you click Add to Cart, you buy from whoever owns the Buy Box. Multiple sellers offering the same product compete for it."],
+    ["Buyer-Seller Messaging", "Amazon's customer messaging inbox. Customers contact sellers here for questions, refunds, etc. Sellers must reply within 24 hours."],
+    ["Campaign Manager", "The screen for managing all PPC (Sponsored Products, Brands, Display) campaigns. Found under Advertising → Campaign Manager."],
+    ["CTR", "Click-Through Rate. Clicks divided by impressions. A healthy Sponsored Products CTR is 0.4% or higher."],
+    ["FBA", "Fulfillment by Amazon. The seller ships products to Amazon's warehouses; Amazon stores and ships them to customers."],
+    ["FBM", "Fulfillment by Merchant (also called MFN). The seller ships every order themselves. Cheaper for slow-moving or oversized items."],
+    ["FNSKU", "Fulfillment Network Stock Keeping Unit. Amazon's internal barcode for a specific seller's product. Goes on every FBA unit."],
+    ["GTIN", "Global Trade Item Number. The umbrella term for UPC, EAN, and ISBN barcodes. Required for most new listings unless GTIN-exempt."],
+    ["Listing", "The product page on Amazon. Includes title, images, bullets, description, price, and reviews."],
+    ["LTL", "Less-than-Truckload. A shipping method for pallets that don't fill an entire truck. Used for large FBA shipments."],
+    ["Manage Inventory", "The master list of every product the seller has on Amazon. Inventory → Manage Inventory."],
+    ["Manage Orders", "Where the seller sees every order placed. Orders → Manage Orders."],
+    ["Order Defect Rate (ODR)", "Combined % of orders with negative feedback, A-to-z claims, or chargebacks. Must stay under 1%."],
+    ["Plan of Action (POA)", "Written response a seller submits to Amazon to fix a policy violation. Must have root cause, immediate fix, and long-term prevention."],
+    ["PPC", "Pay-Per-Click. Amazon's advertising system. The seller pays only when a shopper clicks the ad."],
+    ["Prime", "Amazon's paid membership for fast shipping. FBA listings are automatically Prime-eligible. FBM listings need Seller Fulfilled Prime enrollment."],
+    ["Reimbursement", "Money Amazon owes the seller for lost or damaged FBA inventory. The VA files reimbursement claims."],
+    ["SAFE-T Claim", "Process to dispute an FBA customer return where the seller believes Amazon shouldn't have refunded."],
+    ["Seller Central", "The seller's main control panel at sellercentral.amazon.com."],
+    ["SKU", "Stock Keeping Unit. The seller's internal code for each product variant. The seller invents this; Amazon uses ASIN."],
+    ["Sponsored Products", "The most common Amazon ad type. Promotes a specific product in search results and on product pages."],
+    ["Stranded Inventory", "FBA units that exist in Amazon's warehouse but the listing is broken (price missing, suppressed, etc.). Not visible to customers until fixed."],
+    ["Suppressed Listing", "A listing Amazon hides from search because of missing/wrong info. Fix the issue and it returns within ~30 minutes."],
+    ["TACoS", "Total Advertising Cost of Sale. Ad spend divided by TOTAL revenue (ads + organic). Best measure of ad efficiency."],
+    ["UPC/EAN", "12 or 13 digit barcodes on most retail products. Used to identify products when creating new listings."],
+    ["Vendor Central", "Separate platform where Amazon buys products from suppliers wholesale. Invite-only. Most sellers don't use this."],
+    ["Voice of the Customer", "Performance page showing customer experience signals — returns, complaints, etc. Helps spot product quality issues."]
+  ];
+  let html = `
+    <div class="module-head">
+      <div class="crumb">Reference</div>
+      <h1>Amazon Glossary</h1>
+      <p>Every Amazon term and acronym explained in plain English. Bookmark this page — you'll come back to it constantly your first month.</p>
+    </div>
+  `;
+  terms.forEach(([t, d]) => {
+    html += `<div class="glossary-item">
+      <div class="glossary-term">${t}</div>
+      <div class="glossary-def">${d}</div>
+    </div>`;
+  });
+  return html;
+}
+
+/* ---------- Render: Checklist ---------- */
+function renderChecklist() {
+  const sections = [
+    { title: "Morning — Account Health Sweep (15 min)", items: [
+      "Open Performance → Account Health. Confirm AHR above 200.",
+      "Check Order Defect Rate, Cancellation Rate, Late Shipment Rate — all green.",
+      "Acknowledge any new policy violations. Flag urgent ones to the seller.",
+      "Scan Buyer Messages inbox for any urgent overnight messages.",
+      "Open Manage Orders → Pending Orders. Note FBM orders to ship today."
+    ]},
+    { title: "Morning — Customer Service (30–45 min)", items: [
+      "Reply to every Buyer Message older than 12 hours first.",
+      "Reply to every unread Buyer Message from the last 24 hours.",
+      "Process any return labels needed for FBM returns.",
+      "Open Performance → A-to-z Claims — respond to any new claims today.",
+      "Reply to negative seller feedback (1–3 stars) with a polite apology + email."
+    ]},
+    { title: "Midday — Inventory & Listings (30 min)", items: [
+      "Open Manage Inventory. Sort by Available, lowest first. Note any SKU under 30 days of stock.",
+      "Check Stranded Inventory list. Fix any new strands.",
+      "Check Suppressed Listings. Fix any new suppressions.",
+      "Update the inventory tracker spreadsheet if it's a Monday.",
+      "Process any new FBA shipments the seller approved."
+    ]},
+    { title: "Afternoon — Advertising (20 min)", items: [
+      "Open Campaign Manager. Review yesterday's spend and ACoS by campaign.",
+      "Pause any keyword spending more than $5 with zero sales.",
+      "Add any new negative keywords found in yesterday's Search Term Report.",
+      "Check budget pacing on top campaigns — adjust if any will run out by end of day."
+    ]},
+    { title: "End of day — Review & Report (15 min)", items: [
+      "Log all customer messages handled today in the tracker.",
+      "Click \"Request a Review\" on every eligible order delivered 5–30 days ago.",
+      "Update the daily handoff document for the seller (or your replacement on weekends).",
+      "Note tomorrow's top 3 priorities at the top of the handoff.",
+      "Close all Seller Central tabs and clear browser cache once a week."
+    ]},
+    { title: "Weekly — Friday wrap-up (45 min)", items: [
+      "Pull Business Reports → Detail Page Sales and Traffic. Compare week-over-week.",
+      "Pull Sponsored Products Search Term Report. Identify dud and hero keywords.",
+      "Pull Inventory Age and FBA Reimbursements reports.",
+      "Send the seller the one-page Friday summary: revenue, units, ad spend, ACoS, TACoS, top wins, top issues, next-week priorities.",
+      "Schedule the Monday inventory tracker update."
+    ]}
+  ];
+  let html = `
+    <div class="module-head">
+      <div class="crumb">Reference</div>
+      <h1>Daily VA Checklist</h1>
+      <p>Run this every day to keep the seller's account healthy. Tick items as you go. Use the Print button to print or save a PDF copy.</p>
+      <div class="meta-row">
+        <button class="print-btn" data-print="1" type="button">&#9758; Print this checklist</button>
+      </div>
+    </div>
+  `;
+  sections.forEach(s => {
+    html += `<div class="checklist"><h3>${s.title}</h3>`;
+    s.items.forEach((it, i) => {
+      html += `<label><input type="checkbox" /> <span>${it}</span></label>`;
+    });
+    html += `</div>`;
+  });
+  return html;
+}
+
+/* ---------- Render: Universal Things to Avoid ---------- */
+function renderUniversalAvoid() {
+  const sections = [
+    {
+      title: "1. Account & access — never put the seller's account at risk",
+      icon: "🔐",
+      items: [
+        "<strong>Never share login credentials in plain text</strong> over email, Slack, WhatsApp, or DMs. Always use a password manager (1Password, Bitwarden, LastPass) with a shared vault.",
+        "<strong>Never use the seller's main login if you can be invited as a User.</strong> Settings → User Permissions with limited scope protects both parties.",
+        "<strong>Never disable 2-Step Verification</strong> even temporarily. If a seller asks you to bypass it, refuse — that's account-suicide.",
+        "<strong>Never log in from a sketchy device or public Wi-Fi.</strong> Amazon flags new IPs and devices; repeated flags lock the account.",
+        "<strong>Never copy session cookies or download Seller Central data to your personal drive.</strong> Use the seller's Google Drive only.",
+        "<strong>Never delete a User permission, store, or marketplace</strong> without written approval. One wrong click can erase months of setup."
+      ]
+    },
+    {
+      title: "2. Customer messages — never give Amazon a reason to ding the seller",
+      icon: "✉️",
+      items: [
+        "<strong>Never match an angry customer's tone.</strong> Defensive replies trigger Amazon's policy filters even if the customer started it.",
+        "<strong>Never offer refunds or replacements outside Amazon's system</strong> ('send me PayPal'). It's a TOS violation = suspension.",
+        "<strong>Never tell a customer to search Google or YouTube.</strong> Answer in the reply or paste a direct link.",
+        "<strong>Never promise something the seller hasn't approved</strong> — custom orders, discounts, freebies. Flag and wait.",
+        "<strong>Never mark a real customer message as 'No response needed.'</strong> Amazon catches these and counts them as Late Responses.",
+        "<strong>Never ask for 5-star reviews</strong> in any message. Only Amazon's 'Request a Review' button is safe."
+      ]
+    },
+    {
+      title: "3. Listings & catalog — never break what's already working",
+      icon: "🛒",
+      items: [
+        "<strong>Never change title, bullets, AND images at once.</strong> If sales drop, you'll have no idea what caused it. Change one thing at a time.",
+        "<strong>Never use competitor brand names</strong> ('like Yeti', 'compatible with Apple' without proof). Bots flag and suppress.",
+        "<strong>Never claim health benefits</strong> ('cures', 'heals', 'FDA approved') without documentation. Causes suspensions.",
+        "<strong>Never paste from Microsoft Word into Seller Central.</strong> Hidden formatting breaks the listing. Always use plain Google Docs first.",
+        "<strong>Never keyword-stuff the title.</strong> Amazon's algorithm and customers both punish spammy titles.",
+        "<strong>Never edit a high-traffic listing without saving the BEFORE version.</strong> If you can't revert, you can't sleep."
+      ]
+    },
+    {
+      title: "4. Inventory & shipments — never lose money to admin errors",
+      icon: "📦",
+      items: [
+        "<strong>Never let a top SKU go to zero.</strong> Even 1 day stockout drops organic rank 20+ positions and takes weeks to recover.",
+        "<strong>Never trust Amazon's auto-restock suggestions blindly.</strong> They're conservative and miss seasonality, ads, and promos.",
+        "<strong>Never ignore stranded inventory.</strong> Every day stranded = lost sales + storage fees.",
+        "<strong>Never use only 7-day sales data to forecast.</strong> Too noisy — always use a 30-day average minimum.",
+        "<strong>Never ship a replacement before the original return is delivered</strong> (unless the seller pre-approved). You'll eat both units.",
+        "<strong>Never skip the Q4 holiday plan.</strong> Prep starts in August. Starting in October = already 2 months late."
+      ]
+    },
+    {
+      title: "5. Money, refunds & A-to-z — never leave money on the table or take a bad loss",
+      icon: "💰",
+      items: [
+        "<strong>Never argue with the customer in an A-to-z response.</strong> Address Amazon directly with facts + evidence.",
+        "<strong>Never wait until day 6 of 7 to respond to A-to-z.</strong> 48-hour rule. Late = automatic loss.",
+        "<strong>Never ignore SAFE-T claims.</strong> Recoverable money disappears if you skip these monthly.",
+        "<strong>Never refund outside Amazon's system</strong> to make a customer drop a claim. TOS violation.",
+        "<strong>Never promise the customer a result</strong> in an A-to-z response ('I will refund' or 'Amazon will side with me').",
+        "<strong>Never process a refund without checking the order details first.</strong> Wrong refund = no recovery."
+      ]
+    },
+    {
+      title: "6. Advertising — never light the budget on fire",
+      icon: "📣",
+      items: [
+        "<strong>Never change ad bids daily.</strong> Wait 7–14 days for data to settle. Daily fiddling = noise, not optimization.",
+        "<strong>Never pause campaigns aggressively in week 1.</strong> Auto campaigns need 14 days of data minimum.",
+        "<strong>Never click 'Request a Review' twice on the same order.</strong> Amazon throttles repeats and revokes the feature.",
+        "<strong>Never ignore TACoS.</strong> ACoS alone misses the picture. Falling TACoS = ad efficiency + organic growth.",
+        "<strong>Never run ads on out-of-stock products.</strong> Burns budget without conversions and tanks campaign quality scores.",
+        "<strong>Never target competitor brand names</strong> if the seller doesn't own a trademark dispute strategy. Risky long-term."
+      ]
+    },
+    {
+      title: "7. Communication with the seller — never break trust",
+      icon: "🤝",
+      items: [
+        "<strong>Never make a buying or strategy decision FOR the seller.</strong> You give data + recommendation. They decide.",
+        "<strong>Never hide a mistake.</strong> A small mistake reported immediately costs $20. A hidden one costs $2,000 + the relationship.",
+        "<strong>Never go silent for more than 24 hours.</strong> Even 'Still working on it, ETA tonight' beats silence.",
+        "<strong>Never overpromise turnaround times.</strong> Under-promise, over-deliver. 'I'll have it tomorrow' is safer than 'in 2 hours.'",
+        "<strong>Never disagree publicly in a shared Slack channel.</strong> Use DM for pushback, channel for decisions.",
+        "<strong>Never bypass the seller's pre-approved playbook</strong> for routine tasks. Improvise only after written approval."
+      ]
+    },
+    {
+      title: "8. Personal habits — never sabotage yourself",
+      icon: "🧠",
+      items: [
+        "<strong>Never work without a notebook and a tracker.</strong> Unrecorded work = unrewarded work.",
+        "<strong>Never skip the daily Account Health check.</strong> 90 seconds a day prevents 90 days of recovery.",
+        "<strong>Never multitask between sellers' accounts.</strong> One open Seller Central tab at a time. Wrong account = catastrophe.",
+        "<strong>Never copy-paste without re-reading.</strong> Generic replies tank customer satisfaction and reveal lazy work.",
+        "<strong>Never blame the tool</strong> (Helium 10, Jungle Scout, Amazon UI). Own the result, then troubleshoot the tool.",
+        "<strong>Never stop learning.</strong> Amazon updates UI and policies monthly. Reserve 1 hour a week to read Seller Central announcements."
+      ]
+    }
+  ];
+
+  let html = `
+    <div class="module-head">
+      <div class="crumb">Reference</div>
+      <h1>Golden Rules: Always Avoid</h1>
+      <p>The universal "never do this" list. These rules apply in every situation, every module, every day. If you obey nothing else, obey these — they protect the seller's account, money, and trust. Bookmark this page. Re-read every Monday morning.</p>
+      <div class="meta-row">
+        <span class="badge orange">⚠ Critical reading</span>
+        <span class="badge">Read weekly</span>
+        <button class="print-btn" data-print="1" type="button" style="margin-left:auto">&#9758; Print these rules</button>
+      </div>
+    </div>
+
+    <div class="callout warn"><strong>The one-line rule that covers all of these</strong>
+      When in doubt, ask before you act. A 5-minute Slack message to the seller costs nothing. A wrong click can cost the seller their entire business — and you, your job.
+    </div>
+  `;
+
+  sections.forEach(s => {
+    html += `<div class="section-title"><span class="section-icon" style="background:var(--avoid-bg)">${s.icon}</span>${s.title}</div>`;
+    html += `<div class="avoid-box"><ul class="avoid-list">`;
+    s.items.forEach(it => { html += `<li>${it}</li>`; });
+    html += `</ul></div>`;
+  });
+
+  html += `
+    <div class="callout objective"><strong>The deeper truth</strong>
+      Most VAs lose their job not from missing a deadline, but from a single avoidable mistake — wrong refund, leaked login, hostile reply. These 48 rules are the difference between a $5/hour VA and a $30/hour trusted operator. Print them. Stick them next to your monitor.
+    </div>
+
+    <div class="remember-box">
+      <div class="remember-title">🧠 How to keep these rules permanent</div>
+      <ul class="remember-list">
+        <li><strong>Read all 8 sections every Monday morning.</strong> 4 minutes. Re-reading is how mistakes stay rare.</li>
+        <li><strong>Pick your top 3 weakest rules</strong> and write them on a sticky note next to your monitor.</li>
+        <li><strong>Before any new action, ask:</strong> "Does this break a Golden Rule?" If yes → stop, ask the seller. If no → proceed.</li>
+        <li><strong>After every mistake, find the rule you broke.</strong> Add it to your Mistakes Log. Re-read that rule daily for 1 week.</li>
+        <li><strong>Teach a new VA all 8 sections</strong> after your first 30 days. Teaching = the deepest form of remembering.</li>
+      </ul>
+      <div class="mnemonic"><strong>The 'STOP-ASK-ACT' check:</strong> Before any risky action — STOP, ASK the seller, then ACT. Three words save accounts.</div>
+    </div>
+  `;
+  return html;
+}
+
+/* ---------- Render: Always Remember (Learning Tips) ---------- */
+function renderLearningTips() {
+  return `
+    <div class="module-head">
+      <div class="crumb">Reference</div>
+      <h1>Always Remember: Learning Tips</h1>
+      <p>Practical, daily techniques to lock in everything you learn in this training. Built for visual learners, kinesthetic learners, and people who forget things fast (i.e. everyone). Pick 3 tactics that fit you and stack them.</p>
+      <div class="meta-row">
+        <span class="badge green">Beginner friendly</span>
+        <span class="badge">Use daily</span>
+      </div>
+    </div>
+
+    <div class="callout objective"><strong>The truth about memory</strong>
+      You will forget 50% of everything you read here within 24 hours unless you actively work to keep it. Below are the 10 most effective tactics, in order of how much they help.
+    </div>
+
+    <div class="section-title"><span class="section-icon" style="background:var(--remember-bg)">1️⃣</span>Use the 1-3-7-30 spacing schedule</div>
+    <p>Revisit every module on a fixed schedule. Spaced repetition beats cramming every time.</p>
+    <div class="remember-box">
+      <ul class="remember-list">
+        <li><strong>1 day after</strong> learning a module — re-read your notes for 5 minutes.</li>
+        <li><strong>3 days after</strong> — open the module again, scan the click-path and avoid lists only.</li>
+        <li><strong>7 days after</strong> — quiz yourself: name the steps in order without looking.</li>
+        <li><strong>30 days after</strong> — redo the practice exercise from scratch with no peeking.</li>
+        <li><strong>Schedule the reviews in your phone calendar</strong> the moment you finish each lesson. Out of calendar = out of memory.</li>
+      </ul>
+    </div>
+
+    <div class="section-title"><span class="section-icon" style="background:var(--remember-bg)">2️⃣</span>Take "screenshot notes" instead of typed notes</div>
+    <p>Your brain remembers visuals 6× better than text. Every important screen = one screenshot.</p>
+    <div class="remember-box">
+      <ul class="remember-list">
+        <li><strong>Open a Google Doc called "My Seller Central Map."</strong> Drop a screenshot of every important page as you visit it.</li>
+        <li><strong>Annotate each screenshot</strong> with arrows pointing to the 3 most-used buttons.</li>
+        <li><strong>Re-open the doc once a week.</strong> Visual memory locks in faster than any list.</li>
+        <li><strong>Take screenshots of YOUR mistakes too</strong> — the error message, the wrong click. You'll never repeat them.</li>
+      </ul>
+    </div>
+
+    <div class="section-title"><span class="section-icon" style="background:var(--remember-bg)">3️⃣</span>Teach it back, out loud, the same day</div>
+    <p>If you can't explain it, you don't know it. Teaching is the fastest path to permanent memory.</p>
+    <div class="remember-box">
+      <ul class="remember-list">
+        <li><strong>End every learning session by explaining the module out loud</strong> — to a friend, your dog, or a voice memo.</li>
+        <li><strong>Use simple words.</strong> No jargon. Pretend the listener has zero Amazon experience.</li>
+        <li><strong>Re-listen to the voice memo</strong> while commuting or doing chores. Free repetition.</li>
+        <li><strong>If you stumble while explaining</strong> a section, that's exactly the part to re-study.</li>
+        <li><strong>Bonus:</strong> post a 60-second TikTok or Instagram Reel explaining one concept per week. Public teaching = strongest memory anchor.</li>
+      </ul>
+    </div>
+
+    <div class="section-title"><span class="section-icon" style="background:var(--remember-bg)">4️⃣</span>Memorize through doing (not reading)</div>
+    <p>You'll remember 10% of what you read, 50% of what you see, 90% of what you do. Hands on keyboard fast.</p>
+    <div class="remember-box">
+      <ul class="remember-list">
+        <li><strong>Do every "Practice exercise"</strong> at the bottom of each day — never skip.</li>
+        <li><strong>Repeat each task 5 times in a row</strong> the first day you learn it. Muscle memory beats understanding.</li>
+        <li><strong>Use a fake or sandbox account</strong> for safe experimentation. Mistakes here don't cost the seller.</li>
+        <li><strong>Shadow the seller live for 3 days</strong> before touching the account solo. Watching real workflows imprints faster than any guide.</li>
+        <li><strong>Time yourself.</strong> Goal: navigate to Account Health, Manage Inventory, Buyer Messages, and Campaign Manager in under 10 seconds each.</li>
+      </ul>
+    </div>
+
+    <div class="section-title"><span class="section-icon" style="background:var(--remember-bg)">5️⃣</span>Use the 10 memory hooks (mnemonics)</div>
+    <p>Each daily module ends with a tiny phrase. Memorize the phrase, recall the whole topic.</p>
+    <div class="remember-box">
+      <ul class="remember-list">
+        <li><strong>Day 1:</strong> "Home is where Health lives" → first login click = Account Health.</li>
+        <li><strong>Day 2:</strong> "Decisions Come Pre-Researched, Free-of-Issues" → D, C, P, R, F, I (6 product checks).</li>
+        <li><strong>Day 3:</strong> "Very Important Keywords Offered" → V.I.K.O. (4 listing tabs).</li>
+        <li><strong>Day 4:</strong> "Primary Tops, Secondary Speaks, Long-tail Hides" → keyword placement.</li>
+        <li><strong>Day 5:</strong> "Read, Reply, Record" → 3 R's per buyer message.</li>
+        <li><strong>Day 6:</strong> "O-D-C-P" → A-to-z response in 4 sentences.</li>
+        <li><strong>Day 7:</strong> "60-30-0" → days of stock thresholds.</li>
+        <li><strong>Day 8:</strong> "Send Pretty Properly" → Send-to-Amazon order.</li>
+        <li><strong>Day 9:</strong> "A-H-O-C-L" → Account Health metrics.</li>
+        <li><strong>Day 10:</strong> "Pay-A+R-Report" → weekly rhythm.</li>
+      </ul>
+      <div class="mnemonic"><strong>Chant them every morning.</strong> All 10 take 30 seconds. After 2 weeks the entire course is permanent.</div>
+    </div>
+
+    <div class="section-title"><span class="section-icon" style="background:var(--remember-bg)">6️⃣</span>Build 4 cheat sheets you can scan in 5 seconds</div>
+    <p>You don't have to remember anything you can look up in 5 seconds.</p>
+    <div class="remember-box">
+      <ul class="remember-list">
+        <li><strong>Metrics card:</strong> AHR > 200, ODR < 1%, Cancel < 2.5%, Late Ship < 4%, CTR > 0.4%, ACoS < 30%.</li>
+        <li><strong>Formula card:</strong> Days of stock, Reorder point, ACoS, TACoS — one page.</li>
+        <li><strong>Click-path card:</strong> Most-used paths (Account Health, Manage Inventory, Send to Amazon, A-to-z).</li>
+        <li><strong>Templates card:</strong> Bookmarks to reply templates, POA template, weekly report template, inventory tracker.</li>
+        <li><strong>Photograph all 4 and set as your phone wallpaper.</strong> You'll re-read 50 times a day without trying.</li>
+      </ul>
+    </div>
+
+    <div class="section-title"><span class="section-icon" style="background:var(--remember-bg)">7️⃣</span>Anchor tasks to existing daily habits</div>
+    <p>Habits stick when chained to things you already do.</p>
+    <div class="remember-box">
+      <ul class="remember-list">
+        <li><strong>Morning coffee = Account Health check.</strong> Don't sip until the page is open.</li>
+        <li><strong>Lunch = Buyer Messages sweep.</strong> Eat, check, mark, reply.</li>
+        <li><strong>3pm tea = Inventory + Suppressions.</strong> One cup = one inventory pass.</li>
+        <li><strong>Shutting laptop = handoff doc written.</strong> No exceptions.</li>
+        <li><strong>Friday afternoon = weekly report.</strong> Same time, same template, every week.</li>
+      </ul>
+    </div>
+
+    <div class="section-title"><span class="section-icon" style="background:var(--remember-bg)">8️⃣</span>Keep a Mistakes Log — your fastest teacher</div>
+    <p>Track every mistake. Patterns emerge in 2 weeks. The same mistake never happens 5 times if it's written down.</p>
+    <div class="remember-box">
+      <ul class="remember-list">
+        <li><strong>One Google Doc, two columns:</strong> What I got wrong / What I learned.</li>
+        <li><strong>Every Friday, re-read it for 10 minutes.</strong> Patterns jump out.</li>
+        <li><strong>After 30 days, the same mistakes should be gone.</strong> If they aren't, turn that pattern into a daily checklist item.</li>
+        <li><strong>Share the log with the seller monthly.</strong> Vulnerability + improvement = trust faster than perfect work.</li>
+      </ul>
+    </div>
+
+    <div class="section-title"><span class="section-icon" style="background:var(--remember-bg)">9️⃣</span>Build flashcards for high-volume facts</div>
+    <p>Acronyms, thresholds, and policy numbers don't reason — they memorize. Flashcards beat re-reading.</p>
+    <div class="remember-box">
+      <ul class="remember-list">
+        <li><strong>Use Anki (free).</strong> Spaced-repetition is built in. 5 minutes a day = 50 facts permanent in a week.</li>
+        <li><strong>Card front = the question</strong> ("What's the A-to-z response window?"). Card back = the answer ("7 days, treat as 48 hours.").</li>
+        <li><strong>Cards for every acronym</strong> in the glossary (ASIN, BSR, ACoS, etc.).</li>
+        <li><strong>Cards for every metric threshold</strong> (ODR < 1%, Late Ship < 4%, etc.).</li>
+        <li><strong>Cards for every avoid rule</strong> from the Golden Rules page.</li>
+      </ul>
+    </div>
+
+    <div class="section-title"><span class="section-icon" style="background:var(--remember-bg)">🔟</span>The Friday 10-minute self-check</div>
+    <p>You can't manage what you don't measure. Every Friday, prove to yourself that something stuck.</p>
+    <div class="remember-box">
+      <ul class="remember-list">
+        <li><strong>Without looking, name the 9 top menus of Seller Central.</strong></li>
+        <li><strong>Without looking, write the 4 Account Health metric thresholds.</strong></li>
+        <li><strong>Without looking, explain ACoS vs. TACoS in your own words.</strong></li>
+        <li><strong>Without looking, name 3 things you would NEVER do as a VA.</strong></li>
+        <li><strong>Without looking, walk through the click path for creating an FBA shipment.</strong></li>
+      </ul>
+      <div class="mnemonic"><strong>Score 5/5?</strong> Rock solid. Under 4/5? Re-walk that module before next week. Track scores — improvement is proof you're learning, not just doing.</div>
+    </div>
+
+    <div class="callout tip"><strong>The compound habit</strong>
+      Pick 3 tactics from this list (not 10). Run them daily for 30 days. After 30 days, add 1 more tactic. The compound effect of small daily learning habits is why some VAs become indispensable in 6 months while others stay junior for 6 years.
+    </div>
+
+    <div class="callout goal"><strong>Your 30-day starter stack</strong>
+      Minimum viable memory routine: (1) Chant the 10 mnemonics every morning. (2) Update Mistakes Log every Friday. (3) Phone wallpaper = the 4 cheat sheets. Three habits, ten minutes a day, permanent retention.
+    </div>
+  `;
+}
+
+/* ---------- Render: Memory & Retention Master Guide ---------- */
+function renderMemory() {
+  return `
+    <div class="module-head">
+      <div class="crumb">Reference</div>
+      <h1>Memory & Retention Master Guide</h1>
+      <p>This page collects the proven techniques to make everything in this training stick permanently. Use these alongside every day module. Knowledge that doesn't stick is wasted time — these tactics make sure that doesn't happen to you.</p>
+    </div>
+
+    <div class="section-title"><span class="section-icon" style="background:var(--remember-bg)">🧠</span>1. Spaced repetition — the science-backed core</div>
+    <p>Your brain forgets 50% of new information within 24 hours unless you revisit it. Spaced repetition fixes this by re-exposing you at expanding intervals.</p>
+    <div class="remember-box">
+      <div class="remember-title">The 1-3-7-30 spacing schedule</div>
+      <ul class="remember-list">
+        <li><strong>1 day after</strong> learning a module — re-read your notes for 5 minutes.</li>
+        <li><strong>3 days after</strong> — open the module again, scan the click-path and avoid lists.</li>
+        <li><strong>7 days after</strong> — quiz yourself: name the 6 essential checks for Day 2 product research.</li>
+        <li><strong>30 days after</strong> — full re-walk: do the practice exercise from scratch without looking.</li>
+        <li><strong>Schedule the reviews</strong> in your phone calendar the moment you finish each day. Out of calendar = out of memory.</li>
+      </ul>
+    </div>
+
+    <div class="section-title"><span class="section-icon" style="background:var(--remember-bg)">📝</span>2. Active recall over passive review</div>
+    <p>Reading the same paragraph 3 times doesn't help. Closing the page and trying to recall it from memory does. Hard at first — then it sticks.</p>
+    <div class="remember-box">
+      <div class="remember-title">How to actively recall</div>
+      <ul class="remember-list">
+        <li><strong>After every module</strong>, close the laptop. Write down (in your notebook) the 5 most important takeaways from memory.</li>
+        <li><strong>Compare your list</strong> to the module afterward. The gaps are exactly what you need to study again.</li>
+        <li><strong>Build flashcards</strong> on Anki (free app) for every acronym and metric threshold. 5 minutes/day, 50 cards stick in a week.</li>
+        <li><strong>Teach a friend</strong> in your own words. If you can explain FBA vs. FBM to a 12-year-old, you own the concept.</li>
+        <li><strong>Voice-record yourself</strong> explaining a process. Play it back during your commute or while doing dishes.</li>
+      </ul>
+    </div>
+
+    <div class="section-title"><span class="section-icon" style="background:var(--remember-bg)">🔁</span>3. Build daily habits with anchors</div>
+    <p>Memory follows habits. Anchor each Amazon task to something you already do every day.</p>
+    <div class="remember-box">
+      <div class="remember-title">Habit anchors that work</div>
+      <ul class="remember-list">
+        <li><strong>Morning coffee = Account Health check.</strong> Don't sip until the page is open.</li>
+        <li><strong>Lunch = Buyer Messages sweep.</strong> Eat, check, mark, reply.</li>
+        <li><strong>3pm tea = Inventory + Suppressions.</strong> One coffee shop visit = one inventory pass.</li>
+        <li><strong>End-of-day shutdown = handoff document.</strong> Closing laptop = writing tomorrow's top 3.</li>
+        <li><strong>Friday afternoon = weekly report.</strong> Same time, same template, every week.</li>
+      </ul>
+    </div>
+
+    <div class="section-title"><span class="section-icon" style="background:var(--remember-bg)">📋</span>4. Build personal cheat sheets</div>
+    <p>You don't need to memorize everything if you build references you can scan in 5 seconds.</p>
+    <div class="remember-box">
+      <div class="remember-title">The 4 cheat sheets every Amazon VA needs</div>
+      <ul class="remember-list">
+        <li><strong>Metrics cheat sheet</strong> — print one card with: AHR > 200, ODR < 1%, Cancel < 2.5%, Late Ship < 4%, CTR > 0.4%, ACoS < 30%.</li>
+        <li><strong>Formula cheat sheet</strong> — Days of stock formula, Reorder point formula, ACoS formula, TACoS formula. One page.</li>
+        <li><strong>Click-path cheat sheet</strong> — every important navigation path (Account Health, Manage Inventory, Send to Amazon, etc.) on a single page taped to your monitor.</li>
+        <li><strong>Templates cheat sheet</strong> — bookmark folder with your reply templates, POA template, weekly report template, and inventory tracker. One click each.</li>
+      </ul>
+      <div class="mnemonic"><strong>Pro hack:</strong> Take a photo of all 4 cheat sheets and set as your phone wallpaper. You'll re-read them 50 times a day without trying.</div>
+    </div>
+
+    <div class="section-title"><span class="section-icon" style="background:var(--remember-bg)">🎯</span>5. Memorize through doing, not reading</div>
+    <p>You'll remember 10% of what you read, 50% of what you see, 90% of what you do. Get your hands on the keyboard fast.</p>
+    <div class="remember-box">
+      <div class="remember-title">Practice rules</div>
+      <ul class="remember-list">
+        <li><strong>Do every practice exercise</strong> at the bottom of each module — don't skip.</li>
+        <li><strong>Use a fake seller account</strong> in your first week. Amazon offers a Seller Central sandbox-style "Add Listing" form that doesn't publish.</li>
+        <li><strong>Shadow real work</strong> — ask your seller to let you watch screen-share for the first 3 days before touching their account.</li>
+        <li><strong>Make mistakes in a safe zone.</strong> One throwaway listing in a low-stakes category teaches you more than 10 hours of video.</li>
+        <li><strong>Repeat the same task 5 times in a row</strong> the first day you learn it. Muscle memory forms by repetition, not understanding.</li>
+      </ul>
+    </div>
+
+    <div class="section-title"><span class="section-icon" style="background:var(--remember-bg)">🗒️</span>6. Keep a single 'Mistakes Log'</div>
+    <p>Mistakes are the fastest teacher — IF you record them. Most people make the same mistake 5 times because they don't track it.</p>
+    <div class="remember-box">
+      <div class="remember-title">How to log mistakes</div>
+      <ul class="remember-list">
+        <li><strong>One Google Doc, two columns:</strong> What I got wrong / What I learned.</li>
+        <li><strong>Every Friday, re-read it.</strong> 10 minutes. Patterns jump out.</li>
+        <li><strong>After 30 days,</strong> the same mistakes shouldn't appear. If they do, the log isn't enough — convert that pattern into a daily checklist item.</li>
+        <li><strong>Share the log with the seller monthly.</strong> Builds trust faster than perfect work. Vulnerability + improvement = the best junior employees.</li>
+      </ul>
+    </div>
+
+    <div class="section-title"><span class="section-icon" style="background:var(--remember-bg)">🧩</span>7. Master mnemonics from this course</div>
+    <p>Each day module has a memory hook. Memorize them once, recall the whole topic faster.</p>
+    <div class="remember-box">
+      <div class="remember-title">The 10 memory hooks (one per day)</div>
+      <ul class="remember-list">
+        <li><strong>Day 1:</strong> 'Amazon's Home is where Health lives' → first click = Account Health.</li>
+        <li><strong>Day 2:</strong> 'Decisions Come Pre-Researched, Free-of-Issues' → D, C, P, R, F, I (6 product checks).</li>
+        <li><strong>Day 3:</strong> 'Very Important Keywords Offered' → V.I.K.O. (4 listing tabs: Vital Info, Images, Keywords, Offer).</li>
+        <li><strong>Day 4:</strong> 'Primary Tops, Secondary Speaks, Long-tail Hides' → 3 keyword buckets, 3 placements.</li>
+        <li><strong>Day 5:</strong> 'Read, Reply, Record' → 3 R's per buyer message.</li>
+        <li><strong>Day 6:</strong> 'O-D-C-P' → Ordered, Delivered, Customer-claim, Proof — A-to-z 4 sentences.</li>
+        <li><strong>Day 7:</strong> '60-30-0' → days of stock thresholds.</li>
+        <li><strong>Day 8:</strong> 'Send Pretty Properly' → Source, Products, Prep — Send to Amazon order.</li>
+        <li><strong>Day 9:</strong> 'A-H-O-C-L' → Account Health, ODR, Cancel, Late Ship.</li>
+        <li><strong>Day 10:</strong> 'Pay-A+R-Report' → PPC, A+ Content, Reviews, Reports.</li>
+      </ul>
+      <div class="mnemonic"><strong>Use them as a chant.</strong> Say all 10 hooks aloud first thing in the morning. Takes 30 seconds. After 14 days, the whole training is permanent.</div>
+    </div>
+
+    <div class="section-title"><span class="section-icon" style="background:var(--remember-bg)">📈</span>8. Measure what stuck — weekly self-check</div>
+    <p>You can't manage what you don't measure. Every Friday, run a 10-minute self-check.</p>
+    <div class="remember-box">
+      <div class="remember-title">The Friday 10-minute test</div>
+      <ul class="remember-list">
+        <li><strong>Without looking, name the 9 top menus of Seller Central.</strong></li>
+        <li><strong>Without looking, write the 4 Account Health metric thresholds.</strong></li>
+        <li><strong>Without looking, explain ACoS vs. TACoS in your own words.</strong></li>
+        <li><strong>Without looking, name 3 things you would NEVER do as a VA.</strong></li>
+        <li><strong>Without looking, walk through the click path for creating an FBA shipment.</strong></li>
+      </ul>
+      <div class="mnemonic"><strong>Score 5/5?</strong> You're rock solid. Score under 4/5? Re-walk that module before next week. Track your scores — improvement is the proof you're learning, not just doing.</div>
+    </div>
+
+    <div class="callout objective"><strong>The truth about memory</strong>
+      No one remembers everything. The best Amazon VAs aren't the ones who memorized the most — they're the ones who built the best systems to retrieve, double-check, and re-learn. Cheat sheets, checklists, and habits beat raw memory every time. Use this guide and you'll outperform people who've been doing this for years.
+    </div>
+  `;
+}
+
+/* ---------- Module dispatcher ---------- */
+function renderModule(id) {
+  const m = modules.find(x => x.id === id) || modules[0];
+  state.active = m.id;
+  const content = document.getElementById("main");
+
+  if (m.type === "overview") {
+    content.innerHTML = renderOverview();
+  } else if (m.type === "foundation") {
+    content.innerHTML = renderFoundation();
+  } else if (m.type === "day") {
+    content.innerHTML = renderDayModule(m);
+  } else if (m.type === "glossary") {
+    content.innerHTML = renderGlossary();
+  } else if (m.type === "checklist") {
+    content.innerHTML = renderChecklist();
+  } else if (m.type === "memory") {
+    content.innerHTML = renderMemory();
+  } else if (m.type === "universal-avoid") {
+    content.innerHTML = renderUniversalAvoid();
+  } else if (m.type === "learning-tips") {
+    content.innerHTML = renderLearningTips();
+  }
+
+  content.scrollTop = 0;
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  renderNav();
+  closeSidebar();
+}
+
+/* ---------- Global click handler (event delegation) ---------- */
+document.addEventListener("click", function(e) {
+  if (e.target.closest("#menuBtn")) {
+    e.preventDefault();
+    openSidebar();
+    return;
+  }
+  if (e.target.closest("#closeSide") || e.target.closest("#overlay")) {
+    e.preventDefault();
+    closeSidebar();
+    return;
+  }
+  const gotoEl = e.target.closest("[data-goto]");
+  if (gotoEl) {
+    e.preventDefault();
+    renderModule(gotoEl.getAttribute("data-goto"));
+    return;
+  }
+  const toggleEl = e.target.closest("[data-toggle]");
+  if (toggleEl) {
+    e.preventDefault();
+    const id = toggleEl.getAttribute("data-toggle");
+    state.completed[id] = !state.completed[id];
+    saveProgress();
+    renderModule(id);
+    return;
+  }
+  const printEl = e.target.closest("[data-print]");
+  if (printEl) {
+    e.preventDefault();
+    window.print();
+    return;
+  }
+  const scrollEl = e.target.closest("[data-scroll]");
+  if (scrollEl) {
+    e.preventDefault();
+    const target = document.getElementById(scrollEl.getAttribute("data-scroll"));
+    if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+    return;
+  }
+});
+
+/* ---------- Boot ---------- */
+renderNav();
+renderProgress();
+renderModule("overview");
+</script>
+</body>
+</html>
